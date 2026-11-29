@@ -156,3 +156,22 @@ function db_rollback()
 {
     oci_rollback(db_conn());
 }
+
+/**
+ * 표 그대로 받기: [칼럼 이름 목록, 행 목록(칼럼 순서대로의 값 배열)].
+ * DB 모니터링 화면처럼 칼럼 이름이 겹칠 수 있는 임의의 SELECT 결과를 보여 줄 때 쓴다. 최대 $max 행.
+ */
+function q_grid($sql, array $binds = [], $max = PHP_INT_MAX)
+{
+    $st = db_run($sql, $binds);
+    $cols = [];
+    for ($i = 1, $n = oci_num_fields($st); $i <= $n; $i++) {
+        $cols[] = oci_field_name($st, $i);
+    }
+    $rows = [];
+    while (count($rows) < $max && ($r = oci_fetch_array($st, OCI_NUM + OCI_RETURN_NULLS + OCI_RETURN_LOBS)) !== false) {
+        $rows[] = $r;
+    }
+    oci_free_statement($st);
+    return [$cols, $rows];
+}
