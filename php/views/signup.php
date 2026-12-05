@@ -10,18 +10,25 @@ ob_start(); ?>
   <?= csrf_field() ?>
   <div class="row g-3">
     <div class="col-sm-6"><label class="form-label small" for="student_id">학번 (아이디)</label>
-      <input class="form-control" id="student_id" name="student_id" value="<?= h($form['student_id']) ?>"
-             inputmode="numeric" pattern="\d{8}" maxlength="8" placeholder="20221234" required>
-      <div class="form-text">앞 4자리로 입학연도(졸업요건 구간)를 정합니다.</div></div>
+      <input class="form-control text-uppercase" id="student_id" name="student_id" value="<?= h($form['student_id']) ?>"
+             pattern="[A-Za-z][0-9]{6}" maxlength="7" placeholder="C293252" autocomplete="username" required>
+      <div class="form-text">영문 1자 + 숫자 6자리</div></div>
     <div class="col-sm-6"><label class="form-label small" for="name">이름</label>
       <input class="form-control" id="name" name="name" value="<?= h($form['name']) ?>" maxlength="30" required></div>
-    <div class="col-sm-8"><label class="form-label small" for="dept_id">학과</label>
+    <div class="col-sm-6"><label class="form-label small" for="admission_year">입학연도 (졸업요건 구간)</label>
+      <select class="form-select" id="admission_year" name="admission_year" required>
+        <option value="">선택</option>
+        <?php for ($y = (int)date('Y'); $y >= 2010; $y--): ?>
+          <option value="<?= $y ?>" <?= (string)$y === (string)$form['admission_year'] ? 'selected' : '' ?>><?= $y ?>학년도</option>
+        <?php endfor; ?>
+      </select></div>
+    <div class="col-sm-6"><label class="form-label small" for="dept_id">학과</label>
       <select class="form-select" id="dept_id" name="dept_id">
         <?php foreach ($depts as $d): ?>
           <option value="<?= h($d['dept_id']) ?>" <?= $d['dept_id'] === $form['dept_id'] ? 'selected' : '' ?>><?= h($d['dept_name']) ?> (<?= h($d['campus']) ?>)</option>
         <?php endforeach; ?>
       </select></div>
-    <div class="col-sm-4"><label class="form-label small" for="grade_level">현재 학년</label>
+    <div class="col-sm-6"><label class="form-label small" for="grade_level">현재 학년</label>
       <select class="form-select" id="grade_level" name="grade_level">
         <?php foreach ($lvl_opts as $n): ?>
           <option value="<?= $n ?>" <?= (string)$n === (string)$form['grade_level'] ? 'selected' : '' ?>><?= $n ?>학년</option>

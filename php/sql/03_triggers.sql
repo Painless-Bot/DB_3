@@ -12,7 +12,7 @@
 -- =====================================================================
 
 -- 한 학생의 한 학기 성적 요약을 다시 계산 (idx_enroll_term 인덱스 사용)
-CREATE OR REPLACE PROCEDURE sp_recalc_semester(p_student IN CHAR, p_year IN NUMBER, p_term IN NUMBER) IS
+CREATE OR REPLACE PROCEDURE sp_recalc_semester(p_student IN VARCHAR2, p_year IN NUMBER, p_term IN NUMBER) IS
 BEGIN
     DELETE FROM SEMESTER_RECORD
     WHERE student_id = p_student AND year = p_year AND term = p_term;
@@ -61,11 +61,11 @@ END;
 CREATE OR REPLACE TRIGGER trg_enrollment_recalc
 FOR INSERT OR UPDATE OR DELETE ON ENROLLMENT
 COMPOUND TRIGGER
-    TYPE t_key  IS RECORD (student_id CHAR(8), year NUMBER(4), term NUMBER(1));
+    TYPE t_key  IS RECORD (student_id VARCHAR2(8), year NUMBER(4), term NUMBER(1));
     TYPE t_keys IS TABLE OF t_key INDEX BY VARCHAR2(20);
     g_keys t_keys;   -- '학번:연도:학기' → 키 (같은 학기는 한 번만 계산)
 
-    PROCEDURE remember(p_student CHAR, p_year NUMBER, p_term NUMBER) IS
+    PROCEDURE remember(p_student VARCHAR2, p_year NUMBER, p_term NUMBER) IS
         k t_key;
     BEGIN
         k.student_id := p_student; k.year := p_year; k.term := p_term;

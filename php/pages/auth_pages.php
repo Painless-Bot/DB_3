@@ -18,6 +18,9 @@ function page_login()
 {
     if (is_post()) {
         $login_id = trim(post('login_id'));
+        if (preg_match('/^[a-z]\d{6}$/i', $login_id)) {
+            $login_id = strtoupper($login_id);   // 학번은 대문자로 저장한다 (c293252 → C293252)
+        }
         $user = $login_id === '' ? null : q_one(Q_LOGIN_USER, ['login_id' => $login_id]);
         if ($user && password_verify(post('password'), $user['password_hash'])) {
             session_regenerate_id(true);
@@ -106,17 +109,21 @@ function page_signup()
         redirect(url());
     }
     $depts = q_all(Q_DEPT_LIST);
-    $form = ['student_id' => '', 'name' => '', 'dept_id' => $depts ? $depts[0]['dept_id'] : '',
+    $form = ['student_id' => '', 'name' => '', 'dept_id' => $depts ? $depts[0]['dept_id'] : '', 'admission_year' => '',
              'grade_level' => '1', 'income_bracket' => '10', 'volunteer_hours' => '0'];
     if (is_post()) {
         foreach ($form as $k => $_) {
             $form[$k] = trim(post($k, $form[$k]));
         }
         [$v, $errors] = student_fields_from_post();
-        $sid = $form['student_id'];
-        $adm = (int)substr($sid, 0, 4);
-        if (!preg_match('/^\d{8}$/', $sid) || $adm < 2000 || $adm > (int)date('Y')) {
-            $errors[] = '학번은 입학연도로 시작하는 8자리 숫자로 입력해 주세요 (예: 20221234).';
+        // 홍익대 학번: 영문 1자 + 숫자 6자리 (예: C293252). 입학연도는 학번에서 알 수 없어 따로 받는다.
+        $sid = $form['student_id'] = strtoupper($form['student_id']);
+        if (!preg_match('/^[A-Z]\d{6}$/', $sid)) {
+            $errors[] = '학번은 영문 1자와 숫자 6자리로 입력해 주세요 (예: C293252).';
+        }
+        $adm = to_int($form['admission_year']);
+        if ($adm === null || $adm < 2000 || $adm > (int)date('Y')) {
+            $errors[] = '입학연도를 골라 주세요.';
         }
         if (!in_array($form['dept_id'], array_column($depts, 'dept_id'), true)) {
             $errors[] = '학과를 골라 주세요.';
