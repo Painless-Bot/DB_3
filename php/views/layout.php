@@ -1,16 +1,45 @@
 <?php
 defined('APP_ROOT') || exit;
+/*
+ * 공통 레이아웃 — 발표 자료와 같은 "창(window) 카드" 스타일.
+ *   로그인 후: 왼쪽 노란 사이드바(아바타·이름·메뉴·로그아웃) + 오른쪽 본문
+ *   로그인 전: 사이드바 없이 가운데 큰 창 하나
+ * 각 화면은 $title, $hero_html(창 머리 영역), $content_html(본문) 을 넘긴다.
+ */
 $role = $_SESSION['role'] ?? '';
 if ($role === 'student') {
     $items = [['me', '대시보드'], ['me/grades', '성적'], ['me/graduation', '졸업요건'], ['me/scholarships', '장학금'],
               ['me/plan', '수강 계획'], ['me/import', '성적 가져오기']];
+    $section = 'I. 학생 화면';
 } elseif ($role === 'admin') {
     $items = [['admin/students', '학생 목록'], ['admin/stats', '학과 통계'], ['admin/grad-reqs', '졸업요건'],
-              ['admin/groups', '과목군'], ['admin/scholarships', '장학금']];
+              ['admin/groups', '과목군'], ['admin/scholarships', '장학금'], ['admin/db', 'DB 모니터링']];
+    $section = 'II. 담당자 화면';
 } else {
     $items = [];
+    $section = '';
 }
 $route_now = current_route();
+// 창 머리에 보일 현재 메뉴 이름. 하위 화면은 부모 메뉴로 묶는다.
+$parent = ['admin/student' => 'admin/students', 'admin/student/report' => 'admin/students', 'admin/grade-edit' => 'admin/students',
+           'admin/grad-req' => 'admin/grad-reqs', 'admin/group' => 'admin/groups', 'admin/scholarship' => 'admin/scholarships',
+           'me/report' => 'me'];
+$route_menu = $parent[$route_now] ?? $route_now;
+$menu_now = $title;
+foreach ($items as [$r, $label]) {
+    if ($route_menu === $r) {
+        $menu_now = $label;
+    }
+}
+$who_name = '';
+$who_sub = '';
+if ($role === 'admin') {
+    $who_name = admin_dept_name();
+    $who_sub = '학과 담당자';
+} elseif ($role === 'student') {
+    $who_name = my_student_name();
+    $who_sub = $_SESSION['student_id'] . ' · 학생';
+}
 ?><!doctype html>
 <html lang="ko">
 <head>
@@ -20,89 +49,89 @@ $route_now = current_route();
   <link href="<?= h(asset('vendor/bootstrap.min.css')) ?>" rel="stylesheet">
   <link href="<?= h(asset('style.css')) ?>" rel="stylesheet">
 </head>
-<body>
-<nav class="quick-rail" aria-label="학교 바로가기">
-  <a href="https://www.hongik.ac.kr" target="_blank" rel="noopener"><span class="ico" style="background:#0a2a6b">H</span>홍익대</a>
-  <a href="https://software.hongik.ac.kr/home" target="_blank" rel="noopener"><span class="ico" style="background:#1f4fd6">SW</span>소융과</a>
-  <a href="https://www.hongik.ac.kr/kr/education/school-scholarship.do" target="_blank" rel="noopener"><span class="ico" style="background:#12a150">₩</span>장학안내</a>
-</nav>
+<body class="<?= $items ? 'has-side' : 'no-side' ?>">
 
-<header class="site-hero <?= h($hero_class) ?>">
-  <div class="container">
-    <div class="topbar">
-      <a class="brand-tab" href="<?= h(url()) ?>">
-        <span class="mark">H</span>
-        <span>HONGIK 진단센터<small>장학 · 졸업요건 자동 진단</small></span>
-      </a>
-      <?php if ($items): ?>
-      <button class="nav-toggle" type="button" onclick="document.getElementById('topnav').classList.toggle('open')">메뉴</button>
-      <div class="topnav" id="topnav">
-        <?php foreach ($items as [$r, $label]): ?>
-          <a class="<?= $route_now === $r ? 'active' : '' ?>" href="<?= h(url($r)) ?>"><?= h($label) ?></a>
-        <?php endforeach; ?>
-        <a class="user-chip" href="<?= h(url('account/password')) ?>" title="비밀번호 변경">
-          <?= $role === 'admin' ? h(admin_dept_name()) . ' 담당자' : h($_SESSION['student_id']) ?>
-        </a>
-        <a class="btn-ghost ms-2" href="<?= h(url('logout')) ?>">로그아웃</a>
-      </div>
-      <?php else: ?>
-      <div class="topnav d-flex" id="topnav">
-        <a href="#service">서비스 소개</a>
-        <a href="#criteria">판정 기준</a>
-        <a href="#sources">데이터 출처</a>
-      </div>
-      <?php endif; ?>
+<?php if ($items): ?>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="d-flex align-items-center">
+      <a class="side-brand" href="<?= h(url()) ?>"><span class="mark">H</span>HONGIK 진단센터</a>
+      <button class="side-close" type="button" aria-label="메뉴 닫기" onclick="document.getElementById('side').classList.remove('open')">✕</button>
     </div>
-    <div class="hero-body">
-      <?= $hero_html ?>
+    <div class="side-who">
+      <?= avatar_svg($role) ?>
+      <div class="who-name"><?= h($who_name) ?><?= $role === 'student' ? ' 님' : '' ?></div>
+      <div class="who-sub"><?= h($who_sub) ?></div>
     </div>
+    <nav class="side-nav">
+      <?php foreach ($items as [$r, $label]): ?>
+        <a class="<?= $menu_now === $label ? 'active' : '' ?>" href="<?= h(url($r)) ?>"><?= h($label) ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="side-foot">
+      <a class="side-link" href="<?= h(url('account/password')) ?>">비밀번호 변경</a>
+      <a class="btn-ink" href="<?= h(url('logout')) ?>">로그아웃</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <button class="side-toggle" type="button" onclick="document.getElementById('side').classList.toggle('open')">☰ 메뉴</button>
+    <section class="win page-head">
+      <div class="win-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="win-title"><?= h($menu_now) ?></span>
+        <span class="win-sec"><?= h($section) ?></span>
+      </div>
+      <div class="win-body"><?= $hero_html ?></div>
+    </section>
+
+    <?php foreach (take_flashes() as [$cat, $msg]): ?>
+      <div class="alert alert-<?= h($cat) ?> alert-dismissible fade show" role="alert">
+        <?= h($msg) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <?php endforeach; ?>
+    <div class="content"><?= $content_html ?></div>
+
+    <footer class="foot">
+      <span>HONGIK 진단센터 · 데이터베이스 501 · 3팀 정찬영 · 유승환 · 최유림 · 강민우</span>
+      <span>PHP + Oracle · 학생·성적은 가상 데이터 · 홍익대학교 공식 서비스가 아닙니다</span>
+    </footer>
   </div>
-</header>
+</div>
 
-<main class="container content-shell">
-  <div class="px-2 px-md-4">
+<?php else: ?>
+<div class="landing">
+  <header class="landing-top">
+    <a class="side-brand" href="<?= h(url()) ?>"><span class="mark">H</span>HONGIK 진단센터</a>
+    <nav>
+      <a href="#service">서비스 소개</a>
+      <a href="#criteria">판정 기준</a>
+      <a href="#sources">데이터 출처</a>
+    </nav>
+  </header>
+  <section class="win page-head hero-win">
+    <div class="win-bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="win-title"></span>
+      <span class="win-sec">데이터베이스 501 · Team 3</span>
+    </div>
+    <div class="win-body"><?= $hero_html ?></div>
+  </section>
   <?php foreach (take_flashes() as [$cat, $msg]): ?>
-    <div class="alert alert-<?= h($cat) ?> alert-dismissible fade show rounded-4" role="alert">
+    <div class="alert alert-<?= h($cat) ?> alert-dismissible fade show" role="alert">
       <?= h($msg) ?>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <?php endforeach; ?>
-  <?= $content_html ?>
-  </div>
-</main>
+  <div class="content"><?= $content_html ?></div>
+  <footer class="foot">
+    <span>HONGIK 진단센터 · 데이터베이스 501 · 3팀 정찬영 · 유승환 · 최유림 · 강민우</span>
+    <span>판정은 참고용이며, 실제 졸업사정과 장학생 선발은 학교 공식 절차를 따릅니다</span>
+  </footer>
+</div>
+<?php endif; ?>
 
-<footer class="site-footer mt-5">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="f-brand mb-2">HONGIK 진단센터</div>
-        <p class="mb-0">홍익대학교 클래스룸의 이수 과목·성적을 바탕으로 졸업요건과 교내장학금 지원 자격을 진단하는 DB 팀프로젝트(3팀) 시연용 사이트입니다.
-          판정은 참고용이며, 실제 졸업사정과 장학생 선발은 학교 공식 절차를 따릅니다.</p>
-      </div>
-      <div class="col-6 col-lg-4">
-        <div class="text-white fw-bold mb-2">기준 자료</div>
-        <ul>
-          <li><a href="https://www.hongik.ac.kr/kr/education/school-scholarship.do" target="_blank" rel="noopener">교내장학금 안내 (hongik.ac.kr)</a></li>
-          <li><a href="https://software.hongik.ac.kr/home/templates/curriculum/curriculum" target="_blank" rel="noopener">소프트웨어융합학과 교과과정</a></li>
-          <li><a href="https://software.hongik.ac.kr/home/templates/curriculum/courses" target="_blank" rel="noopener">설계 / 대체 교과목</a></li>
-          <li>2026 교과과정 책자 · 졸업학점 현황</li>
-        </ul>
-      </div>
-      <div class="col-6 col-lg-4">
-        <div class="text-white fw-bold mb-2">시스템</div>
-        <ul>
-          <li>PHP + Oracle (테이블 14 · 뷰 10 · 트리거 4 · 프로시저 3)</li>
-          <li>학생·성적은 가상의 데이터</li>
-          <li>3팀 정찬영 · 유승환 · 최유림 · 강민우</li>
-        </ul>
-      </div>
-    </div>
-    <div class="f-bottom d-flex justify-content-between flex-wrap gap-2">
-      <span>© 2026 HONGIK 진단센터 · DB 팀프로젝트</span>
-      <span>홍익대학교 공식 서비스가 아닙니다.</span>
-    </div>
-  </div>
-</footer>
 <script src="<?= h(asset('vendor/bootstrap.bundle.min.js')) ?>"></script>
 <script src="<?= h(asset('app.js')) ?>"></script>
 </body>

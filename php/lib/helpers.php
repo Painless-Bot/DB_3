@@ -198,3 +198,30 @@ function fatal_page($title, $msg)
         . '<h2 style="margin-top:0">' . h($title) . '</h2><p>' . h($msg) . '</p></div>';
     exit;
 }
+
+/** 사이드바에 보일 로그인한 학생 이름 (요청마다 한 번만 조회) */
+function my_student_name()
+{
+    static $name = null;
+    if ($name === null) {
+        $row = q_one('SELECT name FROM STUDENT WHERE student_id = :sid', ['sid' => $_SESSION['student_id'] ?? '']);
+        $name = $row ? $row['name'] : (string)($_SESSION['student_id'] ?? '');
+    }
+    return $name;
+}
+
+/** 사이드바 아바타: 발표 자료처럼 단순한 흑백 선 그림 (학생/담당자) */
+function avatar_svg($role)
+{
+    $face = '<circle cx="40" cy="30" r="15" fill="#fff"/>'
+        . '<path d="M25 27c2-10 9-14 15-14s13 4 15 14c-5-4-10-6-15-6s-10 2-15 6z" fill="#1a1a1a"/>'
+        . '<circle cx="34.5" cy="31" r="1.6" fill="#1a1a1a" stroke="none"/><circle cx="45.5" cy="31" r="1.6" fill="#1a1a1a" stroke="none"/>'
+        . '<path d="M35 37c3 2.5 7 2.5 10 0"/>';
+    $body = $role === 'admin'
+        ? '<path d="M14 76c0-14 11-24 26-24s26 10 26 24" fill="#fff"/><path d="M40 52l-5 7 5 17 5-17z" fill="#1a1a1a"/>'
+        : '<path d="M14 76c0-14 11-24 26-24s26 10 26 24" fill="#fff"/><path d="M33 53c2 4 12 4 14 0"/>';
+    return '<svg class="avatar" viewBox="0 0 80 80" width="76" height="76" fill="none" stroke="#1a1a1a" stroke-width="2.4" '
+        . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<circle cx="40" cy="40" r="38" fill="#fff" stroke-width="2"/><clipPath id="av"><circle cx="40" cy="40" r="37"/></clipPath>'
+        . '<g clip-path="url(#av)">' . $body . $face . '</g></svg>';
+}

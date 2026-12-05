@@ -55,6 +55,7 @@ $routes = [
     'admin/group'         => 'page_admin_group_edit',       // &code=과목군코드
     'admin/scholarships'  => 'page_admin_scholarships',
     'admin/scholarship'   => 'page_admin_scholarship_edit', // &id=sch_id
+    'admin/db'            => 'page_admin_db',               // &tab=tables|sql &t=테이블 &p=쪽 &q=검색
 ];
 
 $route = current_route();

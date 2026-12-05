@@ -498,3 +498,170 @@ function page_admin_scholarship_edit()
     }
     render('admin/scholarships', ['rows' => q_all(Q_SCHOLARSHIP_LIST, ['dept' => my_dept()]), 'sch' => $sch]);
 }
+
+// ---------------------------------------------------------------- DB 모니터링 (팀원 승환 님의 db-proj-test 를 앱 안으로 합침)
+// 팀 Oracle 계정의 테이블 목록·구조·데이터와 읽기 전용 SELECT 를 담당자 화면에서 본다.
+// 접속은 config.php 의 계정을 그대로 쓰므로 비밀번호가 브라우저나 네트워크로 나가지 않는다.
+const DB_PAGE_SIZE = 50;
+const DB_QUERY_MAX = 200;
+const DB_HIDDEN_COLS = ['PASSWORD_HASH'];   // 화면에 값 대신 *** 로 보일 칼럼
+
+function db_mask(array $cols, array $rows)
+{
+    $hide = array_keys(array_intersect($cols, DB_HIDDEN_COLS));
+    foreach ($rows as &$r) {
+        foreach ($hide as $i) {
+            if ($r[$i] !== null) {
+                $r[$i] = '********';
+            }
+        }
+    }
+    return $rows;
+}
+
+function db_type_label(array $c)
+{
+    $t = $c['data_type'];
+    if ($t === 'NUMBER') {
+        if ($c['data_precision'] === null) {
+            return 'NUMBER';
+        }
+        return $c['data_scale'] ? "NUMBER({$c['data_precision']},{$c['data_scale']})" : "NUMBER({$c['data_precision']})";
+    }
+    if (in_array($t, ['VARCHAR2', 'CHAR', 'NVARCHAR2', 'NCHAR'], true)) {
+        return "$t({$c['data_length']})";
+    }
+    return $t;
+}
+
+/** 테이블별 행 수·칼럼(PK/FK 포함). 테이블 이름은 이후 화이트리스트로 쓴다. */
+function db_tables()
+{
+    $cols = [];
+    foreach (q_all("SELECT table_name, column_name, data_type, data_length, data_precision, data_scale, nullable
+                    FROM user_tab_columns WHERE table_name IN (SELECT table_name FROM user_tables)
+                    ORDER BY table_name, column_id") as $c) {
+        $cols[$c['table_name']][$c['column_name']] = ['name' => $c['column_name'], 'type' => db_type_label($c),
+            'nullable' => $c['nullable'] === 'Y', 'pk' => false, 'fk' => null];
+    }
+    foreach (q_all("SELECT cc.table_name, cc.column_name FROM user_constraints c
+                    JOIN user_cons_columns cc ON cc.constraint_name = c.constraint_name
+                    WHERE c.constraint_type = 'P'") as $r) {
+        if (isset($cols[$r['table_name']][$r['column_name']])) {
+            $cols[$r['table_name']][$r['column_name']]['pk'] = true;
+        }
+    }
+    foreach (q_all("SELECT cc.table_name, cc.column_name, rc.table_name AS ref_table, rcc.column_name AS ref_column
+                    FROM user_constraints c
+                    JOIN user_cons_columns cc ON cc.constraint_name = c.constraint_name
+                    JOIN user_constraints rc ON rc.constraint_name = c.r_constraint_name
+                    JOIN user_cons_columns rcc ON rcc.constraint_name = rc.constraint_name AND rcc.position = cc.position
+                    WHERE c.constraint_type = 'R'") as $r) {
+        if (isset($cols[$r['table_name']][$r['column_name']])) {
+            $cols[$r['table_name']][$r['column_name']]['fk'] = $r['ref_table'] . '.' . $r['ref_column'];
+        }
+    }
+    $tables = [];
+    foreach (q_all('SELECT table_name FROM user_tables ORDER BY table_name') as $t) {
+        $name = $t['table_name'];
+        $cnt = null;
+        try {
+            $cnt = (int)q_one('SELECT COUNT(*) AS n FROM "' . $name . '"')['n'];
+        } catch (DbError $e) {
+        }
+        $tables[$name] = ['name' => $name, 'rows' => $cnt, 'columns' => array_values($cols[$name] ?? [])];
+    }
+    return $tables;
+}
+
+/** 한 테이블의 데이터 한 페이지 (검색어는 문자·숫자·날짜 칼럼 전체에서 부분 일치) */
+function db_table_page($table, array $columns, $page, $q)
+{
+    $where = '';
+    $binds = [];
+    if ($q !== '') {
+        $conds = [];
+        foreach ($columns as $c) {
+            if (preg_match('/^(VARCHAR2|CHAR|NVARCHAR2|NCHAR|NUMBER|FLOAT|DATE|TIMESTAMP)/', $c['type'])) {
+                $conds[] = 'UPPER(TO_CHAR("' . $c['name'] . '")) LIKE :s ESCAPE \'\\\'';
+            }
+        }
+        if ($conds) {
+            $where = ' WHERE ' . implode(' OR ', $conds);
+            $binds['s'] = '%' . strtoupper(str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q)) . '%';
+        }
+    }
+    $total = (int)q_one('SELECT COUNT(*) AS n FROM "' . $table . '"' . $where, $binds)['n'];
+    $binds['off'] = ($page - 1) * DB_PAGE_SIZE;
+    $binds['n'] = DB_PAGE_SIZE;
+    [$cols, $rows] = q_grid('SELECT * FROM "' . $table . '"' . $where . ' ORDER BY ROWID OFFSET :off ROWS FETCH NEXT :n ROWS ONLY', $binds);
+    return ['columns' => $cols, 'rows' => db_mask($cols, $rows), 'total' => $total];
+}
+
+/** 읽기 전용 SELECT. 검사에 걸리면 사람이 읽을 오류 문구를 던진다. */
+function db_run_readonly($sql)
+{
+    $sql = rtrim(trim($sql), "; \t\r\n");
+    if ($sql === '') {
+        throw new InvalidArgumentException('SQL 을 입력하세요.');
+    }
+    if (strpos($sql, ';') !== false) {
+        throw new InvalidArgumentException('한 번에 SELECT 문 하나만 실행할 수 있습니다.');
+    }
+    if (!preg_match('/^(select|with)\b/i', $sql)) {
+        throw new InvalidArgumentException('읽기 전용입니다. SELECT(또는 WITH) 문만 실행할 수 있습니다.');
+    }
+    if (preg_match('/\bfor\s+update\b/i', $sql)) {
+        throw new InvalidArgumentException('FOR UPDATE 는 쓸 수 없습니다.');
+    }
+    db_rollback();
+    q_exec('SET TRANSACTION READ ONLY');          // 혹시 모를 DML 을 DB 가 한 번 더 막는다
+    try {
+        [$cols, $rows] = q_grid("SELECT * FROM (\n" . $sql . "\n) FETCH FIRST " . (DB_QUERY_MAX + 1) . ' ROWS ONLY');
+    } finally {
+        db_rollback();
+    }
+    $truncated = count($rows) > DB_QUERY_MAX;
+    $rows = array_slice($rows, 0, DB_QUERY_MAX);
+    return ['columns' => $cols, 'rows' => db_mask($cols, $rows), 'truncated' => $truncated];
+}
+
+function page_admin_db()
+{
+    require_role('admin');
+    $tab = get_param('tab') === 'sql' ? 'sql' : 'tables';
+    $tables = db_tables();
+    $objects = [];
+    foreach (q_all("SELECT object_type, COUNT(*) AS n, SUM(CASE WHEN status = 'VALID' THEN 1 ELSE 0 END) AS valid
+                    FROM user_objects WHERE object_type IN ('TABLE', 'VIEW', 'TRIGGER', 'PROCEDURE', 'FUNCTION', 'SEQUENCE', 'INDEX')
+                    GROUP BY object_type") as $o) {
+        $objects[$o['object_type']] = $o;
+    }
+    $db_user = q_one('SELECT USER AS u FROM dual')['u'];
+
+    $open = get_param('t');
+    $selected = $open !== '' && isset($tables[$open]) ? $tables[$open] : null;   // 화이트리스트
+    $page = max(1, to_int(get_param('p', '1')) ?: 1);
+    $q = trim(get_param('q'));
+    $data = null;
+    if ($tab === 'tables' && $selected) {
+        $data = db_table_page($selected['name'], $selected['columns'], $page, $q);
+    }
+
+    $sql = $tab === 'sql' ? (is_post() ? post('sql') : get_param('sql')) : '';
+    $result = null;
+    $error = '';
+    if ($tab === 'sql' && trim($sql) !== '') {
+        try {
+            $result = db_run_readonly($sql);
+        } catch (InvalidArgumentException $e) {
+            $error = $e->getMessage();
+        } catch (DbError $e) {
+            $error = $e->getMessage();
+        }
+    }
+    if ($tab === 'sql' && $sql === '') {
+        $sql = "SELECT student_id, name, admission_year, grade_level\nFROM STUDENT\nORDER BY student_id";
+    }
+    render('admin/db', compact('tab', 'tables', 'objects', 'db_user', 'selected', 'page', 'q', 'data', 'sql', 'result', 'error'));
+}
