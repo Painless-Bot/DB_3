@@ -128,3 +128,41 @@ SELECT year, term FROM SEMESTER_RECORD WHERE student_id = %s ORDER BY sem_order 
 GRADE_SCALE = "SELECT grade FROM GRADE_SCALE ORDER BY grade_point IS NULL, grade_point DESC, grade"
 # 가상 수강: 트랜잭션 안에서 넣고, 판정 뷰를 읽은 뒤 ROLLBACK 한다 (DB 에 남지 않음)
 PLAN_INSERT = "INSERT INTO ENROLLMENT (student_id, course_id, year, term, grade) VALUES (%s, %s, %s, %s, %s)"
+
+# ---------------------------------------------------------------- 회원가입·내 정보 (auth.py)
+DEPT_LIST = "SELECT dept_id, dept_name, campus FROM DEPARTMENT ORDER BY campus DESC, dept_name"
+STUDENT_EXISTS = "SELECT 1 AS x FROM STUDENT WHERE student_id = %s"
+LOGIN_EXISTS = "SELECT 1 AS x FROM USER_ACCOUNT WHERE login_id = %s"
+STUDENT_INSERT = """
+INSERT INTO STUDENT (student_id, name, dept_id, admission_year, grade_level, income_bracket, volunteer_hours)
+VALUES (%s, %s, %s, %s, %s, %s, %s)
+"""
+ACCOUNT_INSERT = """
+INSERT INTO USER_ACCOUNT (login_id, password_hash, role, student_id, dept_id)
+VALUES (%s, %s, 'student', %s, NULL)
+"""
+STUDENT_PROFILE_SET = """
+UPDATE STUDENT SET name = %s, grade_level = %s, income_bracket = %s, volunteer_hours = %s
+WHERE student_id = %s
+"""
+# ON DELETE CASCADE 로 ENROLLMENT · SEMESTER_RECORD · USER_ACCOUNT 가 같이 지워진다
+STUDENT_DELETE = "DELETE FROM STUDENT WHERE student_id = %s"
+
+# ---------------------------------------------------------------- 학생이 한 과목씩 성적 관리 (INSERT / UPDATE / DELETE)
+# 세 문장 모두 ENROLLMENT 트리거가 그 학기의 SEMESTER_RECORD 를 다시 계산한다
+COURSE_OPTIONS = """
+SELECT c.course_id, c.course_name, c.credits, a.area_name
+FROM COURSE c JOIN AREA a ON a.area_code = c.area_code
+WHERE c.dept_id IS NULL OR c.dept_id = %s
+ORDER BY a.sort_order, c.course_name
+"""
+COURSE_NAME = "SELECT course_name FROM COURSE WHERE course_id = %s AND (dept_id IS NULL OR dept_id = %s)"
+MY_ENROLLMENT = """
+SELECT e.enroll_id, e.year, e.term, e.course_id, c.course_name, e.grade
+FROM ENROLLMENT e JOIN COURSE c ON c.course_id = e.course_id
+WHERE e.enroll_id = %s AND e.student_id = %s
+"""
+ENROLLMENT_SAME_TERM = "SELECT 1 AS x FROM ENROLLMENT WHERE student_id = %s AND course_id = %s AND year = %s AND term = %s"
+ENROLLMENT_INSERT = "INSERT INTO ENROLLMENT (student_id, course_id, year, term, grade) VALUES (%s, %s, %s, %s, %s)"
+MY_GRADE_UPDATE = "UPDATE ENROLLMENT SET grade = %s WHERE enroll_id = %s AND student_id = %s"
+MY_ENROLLMENT_DELETE = "DELETE FROM ENROLLMENT WHERE enroll_id = %s AND student_id = %s"

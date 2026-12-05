@@ -1,4 +1,4 @@
-{# 학기별 성적. editable=True 이면 담당자용 수정 링크 표시 #}
+{# 학기별 성적. editable=True 이면 담당자용 수정 링크, 'student' 이면 학생이 그 자리에서 성적 수정·삭제 #}
 {% from "macros/charts.html" import gpa_trend %}
 <div class="card p-4 mb-3">
   <div class="card-title-sm">학기별 평점 <span class="sub">계절학기는 장학 판정의 직전 학기에서 제외</span></div>
@@ -15,7 +15,7 @@
         <td><span class="gpa-bar" style="width: {{ ((s.gpa or 0)|float / 4.5 * 100)|round }}%"></span></td>
       </tr>
     {% else %}
-      <tr><td colspan="5" class="text-muted">수강 이력이 없습니다.{% if not editable %} <a href="{{ url_for('student.import_grades') }}">클래스룸 성적 가져오기 →</a>{% endif %}</td></tr>
+      <tr><td colspan="5" class="text-muted">수강 이력이 없습니다.{% if editable != True %} <a href="{{ url_for('student.import_grades') }}">클래스룸 성적 가져오기 →</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -38,7 +38,17 @@
         <td class="text-end">{{ c.credits }}</td>
         <td class="text-center {{ 'text-danger fw-semibold' if c.grade in ('F', 'NP') }}">{{ c.grade }}</td>
         <td class="text-end">{{ c.grade_point|gpa }}</td>
-        {% if editable %}<td class="text-end keep"><a class="btn btn-sm btn-outline-primary py-0" href="{{ url_for('admin.grade_edit', enroll_id=c.enroll_id) }}">성적 수정</a></td>{% endif %}
+        {% if editable == 'student' %}<td class="text-end keep text-nowrap">
+          <form method="post" action="{{ url_for('student.grades') }}" class="d-inline-flex gap-1">
+            <input type="hidden" name="enroll_id" value="{{ c.enroll_id }}">
+            <select class="form-select form-select-sm py-0" name="grade" aria-label="성적" style="width:auto">
+              {% for g in grades %}<option {{ 'selected' if g == c.grade }}>{{ g }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-sm btn-outline-primary py-0" name="action" value="update">수정</button>
+            <button class="btn btn-sm btn-outline-danger py-0" name="action" value="delete"
+                    onclick="return confirm({{ (c.course_name ~ ' 기록을 지울까요?')|tojson|forceescape }})">삭제</button>
+          </form></td>
+        {% elif editable %}<td class="text-end keep"><a class="btn btn-sm btn-outline-primary py-0" href="{{ url_for('admin.grade_edit', enroll_id=c.enroll_id) }}">성적 수정</a></td>{% endif %}
       </tr>
     {% endfor %}
     </tbody>

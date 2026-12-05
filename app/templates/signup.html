@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}회원가입{% endblock %}
+{% block hero %}
+<div class="eyebrow">SIGN UP</div>
+<h1 class="hero-title"><strong>학번</strong>으로 가입하기</h1>
+<p class="hero-sub">가입한 뒤 클래스룸 성적표를 붙여 넣으면, 내 학번에 맞는 졸업요건과 장학금을 바로 진단합니다.</p>
+{% endblock %}
+{% block content %}
+<form method="post" action="{{ url_for('auth.signup') }}" class="card p-4" style="max-width: 560px">
+  <div class="row g-3">
+    <div class="col-sm-6"><label class="form-label small" for="student_id">학번 (아이디)</label>
+      <input class="form-control text-uppercase" id="student_id" name="student_id" value="{{ form.student_id }}"
+             pattern="[A-Za-z][0-9]{6}" maxlength="7" placeholder="C293252" autocomplete="username" required>
+      <div class="form-text">영문 1자 + 숫자 6자리</div></div>
+    <div class="col-sm-6"><label class="form-label small" for="name">이름</label>
+      <input class="form-control" id="name" name="name" value="{{ form.name }}" maxlength="30" required></div>
+    <div class="col-sm-6"><label class="form-label small" for="admission_year">입학연도 (졸업요건 구간)</label>
+      <select class="form-select" id="admission_year" name="admission_year" required>
+        <option value="">선택</option>
+        {% for y in range(this_year, 2009, -1) %}
+          <option value="{{ y }}" {{ 'selected' if y|string == form.admission_year }}>{{ y }}학년도</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-sm-6"><label class="form-label small" for="dept_id">학과</label>
+      <select class="form-select" id="dept_id" name="dept_id">
+        {% for d in depts %}
+          <option value="{{ d.dept_id }}" {{ 'selected' if d.dept_id == form.dept_id }}>{{ d.dept_name }} ({{ d.campus }})</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-sm-6"><label class="form-label small" for="grade_level">현재 학년</label>
+      <select class="form-select" id="grade_level" name="grade_level">
+        {% for n in range(1, 6) %}<option value="{{ n }}" {{ 'selected' if n|string == form.grade_level }}>{{ n }}학년</option>{% endfor %}
+      </select></div>
+    {% set income = form.income_bracket %}{% set vol = form.volunteer_hours %}{% include "partials/student_extra_fields.html" %}
+    <div class="col-sm-6"><label class="form-label small" for="password">비밀번호 (8자 이상)</label>
+      <input class="form-control" id="password" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="col-sm-6"><label class="form-label small" for="confirm">비밀번호 확인</label>
+      <input class="form-control" id="confirm" name="confirm" type="password" minlength="8" required autocomplete="new-password"></div>
+  </div>
+  <button class="btn btn-primary mt-4">가입하고 성적 가져오기 →</button>
+  <p class="small text-muted mt-3 mb-0">이미 계정이 있나요? <a href="{{ url_for('auth.login') }}">로그인</a> ·
+    비밀번호는 해시로만 저장하고, '내 정보'에서 언제든 탈퇴하면 성적 기록까지 모두 지워집니다.</p>
+</form>
+{% endblock %}
