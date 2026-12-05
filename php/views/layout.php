@@ -69,6 +69,7 @@ if ($role === 'admin') {
       <?php endforeach; ?>
     </nav>
     <div class="side-foot">
+      <?php if ($role === 'student'): ?><a class="side-link" href="<?= h(url('account/profile')) ?>">내 정보</a><?php endif; ?>
       <a class="side-link" href="<?= h(url('account/password')) ?>">비밀번호 변경</a>
       <a class="btn-ink" href="<?= h(url('logout')) ?>">로그아웃</a>
     </div>

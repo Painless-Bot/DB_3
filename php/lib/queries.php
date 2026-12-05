@@ -19,6 +19,22 @@ const Q_PASSWORD_HASH = "SELECT password_hash FROM USER_ACCOUNT WHERE login_id =
 const Q_PASSWORD_SET = "UPDATE USER_ACCOUNT SET password_hash = :hash WHERE login_id = :login_id";
 const Q_LAST_LOGIN = "SELECT last_login FROM USER_ACCOUNT WHERE login_id = :login_id";
 
+// 회원가입·내 정보: 실제 학생이 직접 계정과 기본 정보를 만든다 (STUDENT + USER_ACCOUNT 를 한 트랜잭션으로)
+const Q_DEPT_LIST = "SELECT dept_id, dept_name, campus FROM DEPARTMENT ORDER BY campus DESC, dept_name";
+const Q_STUDENT_EXISTS = "SELECT 1 AS x FROM STUDENT WHERE student_id = :sid";
+const Q_LOGIN_EXISTS = "SELECT 1 AS x FROM USER_ACCOUNT WHERE login_id = :login_id";
+const Q_STUDENT_INSERT = "
+INSERT INTO STUDENT (student_id, name, dept_id, admission_year, grade_level, income_bracket, volunteer_hours)
+VALUES (:sid, :name, :dept, :adm, :lvl, :income, :vol)";
+const Q_ACCOUNT_INSERT = "
+INSERT INTO USER_ACCOUNT (login_id, password_hash, role, student_id, dept_id)
+VALUES (:login_id, :hash, 'student', :sid, NULL)";
+const Q_STUDENT_PROFILE_SET = "
+UPDATE STUDENT SET name = :name, grade_level = :lvl, income_bracket = :income, volunteer_hours = :vol
+WHERE student_id = :sid";
+// ON DELETE CASCADE 로 ENROLLMENT · SEMESTER_RECORD · USER_ACCOUNT 가 같이 지워진다
+const Q_STUDENT_DELETE = "DELETE FROM STUDENT WHERE student_id = :sid";
+
 // 첫 화면 '판정 기준' 섹션: DB 에 들어 있는 기준을 그대로 보여 준다
 const Q_LANDING_REQS = "
 SELECT r.from_year, r.to_year, r.total_credits,

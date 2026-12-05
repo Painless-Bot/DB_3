@@ -54,6 +54,7 @@ ob_start(); ?>
         </div>
         <button class="btn btn-hero w-100">로그인 →</button>
       </form>
+      <div class="text-center small mt-3 opacity-75">처음이신가요? <a class="link-light fw-semibold" href="<?= h(url('signup')) ?>">학번으로 회원가입</a></div>
     </div>
     <div class="glass">
       <span class="notice-pill">Notice</span>
