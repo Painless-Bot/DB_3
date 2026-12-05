@@ -94,9 +94,10 @@ INSERT IGNORE INTO COURSE_GROUP_MEMBER (group_code, course_id)
 SELECT group_code, %s FROM COURSE_GROUP WHERE group_code = %s
 """
 # 같은 학기·과목이 이미 있으면 성적만 바꾼다 (UPDATE 트리거가 학기 평점을 다시 계산)
+# VALUES(grade) 함수는 MySQL 8.0.20 부터 폐기 예정이라 행 별칭(AS n, 8.0.19+) 문법을 쓴다
 ENROLLMENT_UPSERT = """
-INSERT INTO ENROLLMENT (student_id, course_id, year, term, grade) VALUES (%s, %s, %s, %s, %s)
-ON DUPLICATE KEY UPDATE grade = VALUES(grade)
+INSERT INTO ENROLLMENT (student_id, course_id, year, term, grade) VALUES (%s, %s, %s, %s, %s) AS n
+ON DUPLICATE KEY UPDATE grade = n.grade
 """
 
 # ---------------------------------------------------------------- 추천 과목 · 수강 계획

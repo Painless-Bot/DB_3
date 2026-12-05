@@ -209,7 +209,7 @@ WITH st AS (
           AND s.admission_year >= gr.from_year
           AND (gr.to_year IS NULL OR s.admission_year <= gr.to_year)
     WHERE s.dept_id = :dept
-      AND (:q IS NULL OR s.student_id LIKE '%' || :q || '%' OR s.name LIKE '%' || :q || '%')
+      AND (:q IS NULL OR s.student_id LIKE '%' || UPPER(:q) || '%' OR s.name LIKE '%' || :q || '%')
 ),
 latest AS (               -- 학과 학생들의 과목별 최신 성적 (MATERIALIZE: 한 번만 만들어 아래에서 재사용)
     SELECT /*+ MATERIALIZE */
