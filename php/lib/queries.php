@@ -121,6 +121,25 @@ JOIN GRADE_SCALE g ON g.grade     = e.grade
 WHERE e.student_id = :sid
 ORDER BY e.sem_order, a.sort_order, e.course_id";
 
+// ---------------------------------------------------------------- 학생이 한 과목씩 성적 관리 (INSERT / UPDATE / DELETE)
+// 세 문장 모두 trg_enrollment_recalc 트리거를 실행해 그 학기의 SEMESTER_RECORD 를 다시 계산한다
+const Q_COURSE_OPTIONS = "
+SELECT c.course_id, c.course_name, c.credits, a.area_name
+FROM COURSE c JOIN AREA a ON a.area_code = c.area_code
+WHERE c.dept_id IS NULL OR c.dept_id = :dept
+ORDER BY a.sort_order, c.course_name";
+const Q_COURSE_NAME = "SELECT course_name FROM COURSE WHERE course_id = :cid AND (dept_id IS NULL OR dept_id = :dept)";
+const Q_MY_ENROLLMENT = "
+SELECT e.enroll_id, e.year, e.term, e.course_id, c.course_name, e.grade
+FROM ENROLLMENT e JOIN COURSE c ON c.course_id = e.course_id
+WHERE e.enroll_id = :id AND e.student_id = :sid";
+const Q_ENROLLMENT_SAME_TERM = "
+SELECT 1 AS x FROM ENROLLMENT WHERE student_id = :sid AND course_id = :cid AND year = :yr AND term = :tm";
+const Q_ENROLLMENT_INSERT = "
+INSERT INTO ENROLLMENT (student_id, course_id, year, term, grade) VALUES (:sid, :cid, :yr, :tm, :grade)";
+const Q_MY_GRADE_UPDATE = "UPDATE ENROLLMENT SET grade = :grade WHERE enroll_id = :id AND student_id = :sid";
+const Q_MY_ENROLLMENT_DELETE = "DELETE FROM ENROLLMENT WHERE enroll_id = :id AND student_id = :sid";
+
 // ---------------------------------------------------------------- 성적 가져오기
 const Q_ALL_COURSES = "SELECT course_id, course_name, credits, area_code, dept_id FROM COURSE";
 const Q_AREAS = "SELECT area_code, area_name FROM AREA";

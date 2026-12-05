@@ -8,10 +8,90 @@ function page_dashboard()
     render('student/dashboard', ['r' => load_report(my_student())]);
 }
 
+/** 성적 변경 전후 비교용: 그 학기 평점, 남은 졸업학점, 신청 가능 장학금 */
+function grade_snapshot($sid, $yr, $tm)
+{
+    return [
+        'sem' => q_one(Q_SEMESTER_ONE, ['sid' => $sid, 'yr' => $yr, 'tm' => $tm]),
+        'grad' => q_one(Q_GRAD_FLAG, ['sid' => $sid]),
+        'sch' => array_column(q_all(Q_ELIGIBLE_NAMES, ['sid' => $sid]), 'sch_name'),
+    ];
+}
+
+/** 트리거가 다시 계산한 결과를 한 문장으로 */
+function grade_change_text(array $b, array $a, $yr, $tm)
+{
+    $msg = " {$yr}년 " . term_label($tm) . ' 평점 ' . gpa($b['sem']['gpa'] ?? null) . ' → ' . gpa($a['sem']['gpa'] ?? null)
+        . ', 취득학점 ' . ($b['sem']['earned_credits'] ?? 0) . ' → ' . ($a['sem']['earned_credits'] ?? 0) . '.';
+    if ($b['grad'] && $a['grad'] && $b['grad']['remaining_total'] != $a['grad']['remaining_total']) {
+        $msg .= " 남은 졸업학점 {$b['grad']['remaining_total']} → {$a['grad']['remaining_total']}.";
+    }
+    $gained = array_diff($a['sch'], $b['sch']);
+    $lost = array_diff($b['sch'], $a['sch']);
+    if ($gained) {
+        $msg .= ' 새로 신청 가능: ' . implode(', ', $gained) . '.';
+    }
+    if ($lost) {
+        $msg .= ' 신청 불가로 바뀜: ' . implode(', ', $lost) . '.';
+    }
+    return $msg;
+}
+
+/** 성적 조회 + 학생이 직접 과목 추가(INSERT)·성적 수정(UPDATE)·삭제(DELETE) */
 function page_grades()
 {
     require_role('student');
-    render('student/grades', ['r' => load_report(my_student())]);
+    $sid = my_student();
+    $info = q_one(Q_STUDENT_INFO, ['sid' => $sid]);
+    $grades = q_all(Q_GRADE_SCALE);
+    $grade_ok = array_column($grades, 'grade');
+
+    if (is_post()) {
+        $action = post('action');
+        $grade = post('grade');
+        if ($action === 'add') {
+            $cid = trim(post('course_id'));
+            $yr = to_int(post('year'));
+            $tm = to_int(post('term'));
+            $course = $cid === '' ? null : q_one(Q_COURSE_NAME, ['cid' => $cid, 'dept' => $info['dept_id']]);
+            if (!$course || $yr === null || $yr < 1990 || $yr > (int)date('Y') + 1 || !in_array($tm, [1, 2, 3, 4], true)
+                || !in_array($grade, $grade_ok, true)) {
+                flash('과목, 연도, 학기, 성적을 모두 올바르게 골라 주세요.', 'danger');
+            } elseif (q_one(Q_ENROLLMENT_SAME_TERM, ['sid' => $sid, 'cid' => $cid, 'yr' => $yr, 'tm' => $tm])) {
+                flash("{$course['course_name']} 과목은 {$yr}년 " . term_label($tm) . '에 이미 있습니다. 아래 목록에서 성적을 고쳐 주세요.', 'warning');
+            } else {
+                $b = grade_snapshot($sid, $yr, $tm);
+                q_exec(Q_ENROLLMENT_INSERT, ['sid' => $sid, 'cid' => $cid, 'yr' => $yr, 'tm' => $tm, 'grade' => $grade]);
+                db_commit();
+                flash("{$course['course_name']}({$grade})을(를) 추가했습니다." . grade_change_text($b, grade_snapshot($sid, $yr, $tm), $yr, $tm), 'success');
+            }
+        } elseif ($action === 'update' || $action === 'delete') {
+            $e = q_one(Q_MY_ENROLLMENT, ['id' => to_int(post('enroll_id')) ?? 0, 'sid' => $sid]);
+            if (!$e) {
+                abort_page(404);
+            }
+            $b = grade_snapshot($sid, $e['year'], $e['term']);
+            if ($action === 'update') {
+                if (!in_array($grade, $grade_ok, true)) {
+                    flash('성적을 골라 주세요.', 'danger');
+                    redirect(url('me/grades'));
+                }
+                q_exec(Q_MY_GRADE_UPDATE, ['grade' => $grade, 'id' => $e['enroll_id'], 'sid' => $sid]);
+                $msg = "{$e['course_name']} 성적을 {$e['grade']} → {$grade}(으)로 바꿨습니다.";
+            } else {
+                q_exec(Q_MY_ENROLLMENT_DELETE, ['id' => $e['enroll_id'], 'sid' => $sid]);
+                $msg = "{$e['year']}년 " . term_label($e['term']) . " {$e['course_name']}을(를) 지웠습니다.";
+            }
+            db_commit();
+            flash($msg . grade_change_text($b, grade_snapshot($sid, $e['year'], $e['term']), $e['year'], $e['term']), 'success');
+        }
+        redirect(url('me/grades'));
+    }
+    render('student/grades', [
+        'r' => load_report($sid),
+        'grades' => $grades,
+        'course_options' => q_all(Q_COURSE_OPTIONS, ['dept' => $info['dept_id']]),
+    ]);
 }
 
 function page_graduation()
