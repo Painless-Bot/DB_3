@@ -1,5 +1,5 @@
 <?php defined('APP_ROOT') || exit;
-/* 학기별 성적. $editable = true 이면 담당자용 수정 링크 표시 */ ?>
+/* 학기별 성적. $editable = true 이면 담당자용 수정 링크, 'student' 이면 학생이 그 자리에서 성적 수정·삭제 */ ?>
 <div class="card p-4 mb-3">
   <div class="card-title-sm">학기별 평점 <span class="sub">계절학기는 장학 판정의 직전 학기에서 제외</span></div>
   <?php if ($r['semesters']): ?><div class="mb-3"><?= chart_gpa_trend($r['semesters']) ?></div><?php endif; ?>
@@ -16,7 +16,7 @@
       </tr>
     <?php endforeach; ?>
     <?php if (!$r['semesters']): ?>
-      <tr><td colspan="5" class="text-muted">수강 이력이 없습니다.<?php if (empty($editable)): ?> <a href="<?= h(url('me/import')) ?>">클래스룸 성적 가져오기 →</a><?php endif; ?></td></tr>
+      <tr><td colspan="5" class="text-muted">수강 이력이 없습니다.<?php if ($editable !== true): ?> <a href="<?= h(url('me/import')) ?>">클래스룸 성적 가져오기 →</a><?php endif; ?></td></tr>
     <?php endif; ?>
     </tbody>
   </table>
@@ -39,7 +39,17 @@
         <td class="text-end"><?= h($c['credits']) ?></td>
         <td class="text-center <?= in_array($c['grade'], ['F', 'NP'], true) ? 'text-danger fw-semibold' : '' ?>"><?= h($c['grade']) ?></td>
         <td class="text-end"><?= gpa($c['grade_point']) ?></td>
-        <?php if (!empty($editable)): ?><td class="text-end keep"><a class="btn btn-sm btn-outline-primary py-0" href="<?= h(url('admin/grade-edit', ['id' => $c['enroll_id']])) ?>">성적 수정</a></td><?php endif; ?>
+        <?php if ($editable === 'student'): ?><td class="text-end keep text-nowrap">
+          <form method="post" action="<?= h(url('me/grades')) ?>" class="d-inline-flex gap-1">
+            <?= csrf_field() ?><input type="hidden" name="enroll_id" value="<?= h($c['enroll_id']) ?>">
+            <select class="form-select form-select-sm py-0" name="grade" aria-label="성적" style="width:auto">
+              <?php foreach ($grades as $g): ?><option <?= $g['grade'] === $c['grade'] ? 'selected' : '' ?>><?= h($g['grade']) ?></option><?php endforeach; ?>
+            </select>
+            <button class="btn btn-sm btn-outline-primary py-0" name="action" value="update">수정</button>
+            <button class="btn btn-sm btn-outline-danger py-0" name="action" value="delete"
+                    onclick="return confirm(<?= h(json_encode($c['course_name'] . ' 기록을 지울까요?', JSON_UNESCAPED_UNICODE)) ?>)">삭제</button>
+          </form></td>
+        <?php elseif (!empty($editable)): ?><td class="text-end keep"><a class="btn btn-sm btn-outline-primary py-0" href="<?= h(url('admin/grade-edit', ['id' => $c['enroll_id']])) ?>">성적 수정</a></td><?php endif; ?>
       </tr>
     <?php endforeach; ?>
     </tbody>
