@@ -4,11 +4,12 @@ from datetime import datetime
 
 import pymysql
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from . import importer
 from .auth import login_required
 from .db import execute, get_db, query_all, query_one
+from .queries import admin_q as A
 from .queries import student_q as Q
 
 bp = Blueprint("student", __name__, url_prefix="/me")
@@ -59,10 +60,85 @@ def dashboard():
     return render_template("student/dashboard.html", r=load_report(session["student_id"]))
 
 
-@bp.route("/grades")
+TERM_NAMES = {1: "1학기", 2: "2학기", 3: "여름학기", 4: "겨울학기"}
+
+
+def grade_snapshot(sid, year, term):
+    """성적 변경 전후 비교용: 그 학기 평점, 남은 졸업학점, 신청 가능 장학금"""
+    return {
+        "sem": query_one(A.SEMESTER_ONE, (sid, year, term)),
+        "grad": query_one(A.GRAD_FLAG, (sid,)),
+        "sch": [r["sch_name"] for r in query_all(A.ELIGIBLE_NAMES, (sid,))],
+    }
+
+
+def grade_change_text(b, a, year, term):
+    """트리거가 다시 계산한 결과를 한 문장으로"""
+    g = lambda v: "-" if v is None else f"{v:.2f}"
+    bs, as_ = b["sem"] or {}, a["sem"] or {}
+    msg = (f" {year}년 {TERM_NAMES.get(term, term)} 평점 {g(bs.get('gpa'))} → {g(as_.get('gpa'))}, "
+           f"취득학점 {bs.get('earned_credits') or 0} → {as_.get('earned_credits') or 0}.")
+    if b["grad"] and a["grad"] and b["grad"]["remaining_total"] != a["grad"]["remaining_total"]:
+        msg += f" 남은 졸업학점 {b['grad']['remaining_total']} → {a['grad']['remaining_total']}."
+    gained = sorted(set(a["sch"]) - set(b["sch"]))
+    lost = sorted(set(b["sch"]) - set(a["sch"]))
+    if gained:
+        msg += " 새로 신청 가능: " + ", ".join(gained) + "."
+    if lost:
+        msg += " 신청 불가로 바뀜: " + ", ".join(lost) + "."
+    return msg
+
+
+def to_int(v):
+    v = (v or "").strip()
+    return int(v) if re.fullmatch(r"-?\d+", v) else None
+
+
+@bp.route("/grades", methods=["GET", "POST"])
 @login_required("student")
 def grades():
-    return render_template("student/grades.html", r=load_report(session["student_id"]))
+    """성적 조회 + 학생이 직접 과목 추가(INSERT)·성적 수정(UPDATE)·삭제(DELETE)"""
+    sid = session["student_id"]
+    info = query_one(Q.STUDENT_INFO, (sid,))
+    grade_ok = [g["grade"] for g in query_all(Q.GRADE_SCALE)]
+    if request.method == "POST":
+        action = request.form.get("action")
+        grade = request.form.get("grade", "")
+        if action == "add":
+            cid = request.form.get("course_id", "").strip()
+            yr, tm = to_int(request.form.get("year")), to_int(request.form.get("term"))
+            course = query_one(Q.COURSE_NAME, (cid, info["dept_id"])) if cid else None
+            if (not course or yr is None or not 1990 <= yr <= datetime.now().year + 1 or tm not in (1, 2, 3, 4)
+                    or grade not in grade_ok):
+                flash("과목, 연도, 학기, 성적을 모두 올바르게 골라 주세요.", "danger")
+            elif query_one(Q.ENROLLMENT_SAME_TERM, (sid, cid, yr, tm)):
+                flash(f"{course['course_name']} 과목은 {yr}년 {TERM_NAMES[tm]}에 이미 있습니다. 아래 목록에서 성적을 고쳐 주세요.", "warning")
+            else:
+                b = grade_snapshot(sid, yr, tm)
+                execute(Q.ENROLLMENT_INSERT, (sid, cid, yr, tm, grade))
+                get_db().commit()
+                flash(f"{course['course_name']}({grade})을(를) 추가했습니다." + grade_change_text(b, grade_snapshot(sid, yr, tm), yr, tm), "success")
+        elif action in ("update", "delete"):
+            e = query_one(Q.MY_ENROLLMENT, (to_int(request.form.get("enroll_id")) or 0, sid))
+            if not e:
+                abort(404)
+            b = grade_snapshot(sid, e["year"], e["term"])
+            if action == "update":
+                if grade not in grade_ok:
+                    flash("성적을 골라 주세요.", "danger")
+                    return redirect(url_for("student.grades"))
+                execute(Q.MY_GRADE_UPDATE, (grade, e["enroll_id"], sid))
+                msg = f"{e['course_name']} 성적을 {e['grade']} → {grade}(으)로 바꿨습니다."
+            else:
+                execute(Q.MY_ENROLLMENT_DELETE, (e["enroll_id"], sid))
+                msg = f"{e['year']}년 {TERM_NAMES.get(e['term'], e['term'])} {e['course_name']}을(를) 지웠습니다."
+            get_db().commit()
+            flash(msg + grade_change_text(b, grade_snapshot(sid, e["year"], e["term"]), e["year"], e["term"]), "success")
+        return redirect(url_for("student.grades"))
+    now = datetime.now()
+    return render_template("student/grades.html", r=load_report(sid), grades=grade_ok,
+                           course_options=query_all(Q.COURSE_OPTIONS, (info["dept_id"],)),
+                           def_year=now.year, def_term=2 if now.month >= 8 else 1)
 
 
 @bp.route("/graduation")

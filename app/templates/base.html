@@ -38,6 +38,7 @@
         {% for ep, label in items %}
           <a class="{{ 'active' if request.endpoint == ep }}" href="{{ url_for(ep) }}">{{ label }}</a>
         {% endfor %}
+        {% if session.role == 'student' %}<a class="{{ 'active' if request.endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}">내 정보</a>{% endif %}
         <a class="user-chip" href="{{ url_for('auth.password') }}" title="비밀번호 변경">
           {% if session.role == 'admin' %}{{ admin_dept_name }} 담당자{% else %}{{ session.student_id }}{% endif %}
         </a>

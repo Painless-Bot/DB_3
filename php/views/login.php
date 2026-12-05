@@ -46,7 +46,7 @@ ob_start(); ?>
         <?= csrf_field() ?>
         <div class="mb-2">
           <label class="form-label" for="login_id">아이디 (학번)</label>
-          <input class="form-control" id="login_id" name="login_id" placeholder="C293252" autocomplete="username" required>
+          <input class="form-control" id="login_id" name="login_id" autocomplete="username" required>
         </div>
         <div class="mb-3">
           <label class="form-label" for="password">비밀번호</label>

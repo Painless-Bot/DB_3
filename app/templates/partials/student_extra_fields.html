@@ -1,0 +1,9 @@
+{# 회원가입·내 정보 공통: 장학 판정에 쓰는 소득분위와 봉사시간. income, vol #}
+<div class="col-sm-6"><label class="form-label small" for="income_bracket">소득분위 (가계지원 장학 판정)</label>
+  <select class="form-select" id="income_bracket" name="income_bracket">
+    {% for n in range(11) %}
+      <option value="{{ n }}" {{ 'selected' if n|string == income|string }}>{{ '10분위 / 모름 / 신청 안 함' if n == 10 else n ~ '분위' }}</option>
+    {% endfor %}
+  </select></div>
+<div class="col-sm-6"><label class="form-label small" for="volunteer_hours">인정 봉사시간 (직전 학기까지)</label>
+  <input class="form-control" id="volunteer_hours" name="volunteer_hours" type="number" min="0" max="9999" value="{{ vol }}"></div>
