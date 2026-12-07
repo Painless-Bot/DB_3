@@ -188,38 +188,59 @@ for sh in shapes:
 print('\n'.join(errs) or 'OK: 교차 0, 겹침 0', file=sys.stderr)
 
 # ---------------------------------------------------------------- 출력
-style = f'''<style>
+# 테마: premium(기본, 남색·금색 무채색 계열) / canva(연노랑·살구색 발표 스타일)
+THEME = sys.argv[2] if len(sys.argv) > 2 else 'premium'
+if THEME == 'canva':
+    P = dict(bg='#f2f0ea', ink=INK, ent='#fff1b8', ent_t=INK, ent2=INK, rel='#f9d3c0', att='#efede6', att_s=INK,
+             att_t=INK, at_ln='#3a3a3a', card=RED, sub='#555', eyebrow=INK)
+else:
+    P = dict(bg='#fbfaf7', ink='#1f2a44', ent='#1f2a44', ent_t='#ffffff', ent2='#c9b07a', rel='#ffffff', att='#ffffff',
+             att_s='#9aa3b5', att_t='#3d4760', at_ln='#b4bbc9', card='#a8874f', sub='#6b7387', eyebrow='#a8874f')
+INK = P['ink']
+style = f"""<style>
  text{{font-family:"NanumSquareRound","Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-anchor:middle;fill:{INK}}}
- .ln{{stroke:{INK};stroke-width:2;fill:none}}
- .at-ln{{stroke-width:1.3;stroke:#3a3a3a}}
- .ul{{stroke:{INK};stroke-width:1.3}}
- .ent{{fill:#fff1b8;stroke:{INK};stroke-width:2.4}}
- .ent2{{fill:none;stroke:{INK};stroke-width:1.4}}
- .rel{{fill:#f9d3c0;stroke:{INK};stroke-width:2}}
- .rel2{{fill:none;stroke:{INK};stroke-width:1.3}}
- .att{{fill:#efede6;stroke:{INK};stroke-width:1.3}}
- .et{{font-size:19px;font-weight:800;letter-spacing:.3px}}
- .rt{{font-size:17px;font-weight:800}}
- .at{{font-size:15px;font-weight:400}}
- .card{{font-size:19px;font-weight:800;fill:{RED}}}
- .lg{{font-size:16px;text-anchor:start}}
- .ttl{{font-size:30px;font-weight:800;text-anchor:start}}
- .sub{{font-size:17px;text-anchor:start;fill:#555}}
- .tab{{font-size:16px;font-weight:700;text-anchor:end}}
-</style>'''
-frame = [
- f'<rect x="0" y="0" width="{W}" height="{H}" fill="#f2f0ea"/>',
- f'<rect x="32" y="30" width="{W-56}" height="{H-52}" rx="22" fill="{INK}"/>',            # 오프셋 그림자
- f'<rect x="22" y="20" width="{W-56}" height="{H-52}" rx="22" fill="#fff" stroke="{INK}" stroke-width="3"/>',
- f'<path d="M22 70 H{W-34}" stroke="{INK}" stroke-width="3"/>',
- f'<path d="M22 42 a22 22 0 0 1 22 -22 H{W-56} a22 22 0 0 1 22 22 V70 H22 Z" fill="#fff1b8" stroke="{INK}" stroke-width="3"/>',
- ''.join(f'<circle cx="{52+i*24}" cy="45" r="7" fill="{INK}"/>' for i in range(3)),
- f'<text class="tab" x="{W-60}" y="51">III. 데이터베이스 설계 · 개념적 설계(ERD)</text>',
- f'<text class="ttl" x="60" y="122">장학·졸업 요건 진단 시스템 E-R 다이어그램</text>',
- f'<text class="sub" x="62" y="153">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성·과목군 기준·영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>',
-]
-lx, ly = 60, 1262
-legend = [f'<g transform="translate({lx},{ly})">',
+ .ln{{stroke:{INK};stroke-width:1.8;fill:none}}
+ .at-ln{{stroke-width:1.1;stroke:{P['at_ln']}}}
+ .ul{{stroke:{P['att_t']};stroke-width:1.2}}
+ .ent{{fill:{P['ent']};stroke:{INK};stroke-width:2}}
+ .ent2{{fill:none;stroke:{P['ent2']};stroke-width:1.3}}
+ .rel{{fill:{P['rel']};stroke:{INK};stroke-width:1.8}}
+ .rel2{{fill:none;stroke:{INK};stroke-width:1.1}}
+ .att{{fill:{P['att']};stroke:{P['att_s']};stroke-width:1.2}}
+ .et{{font-size:18px;font-weight:800;letter-spacing:1px;fill:{P['ent_t']}}}
+ .rt{{font-size:17px;font-weight:700}}
+ .at{{font-size:14.5px;font-weight:400;fill:{P['att_t']}}}
+ .card{{font-size:18px;font-weight:800;fill:{P['card']}}}
+ .lg{{font-size:15px;text-anchor:start;fill:{P['sub']}}}
+ .ttl{{font-size:32px;font-weight:800;text-anchor:start;letter-spacing:.5px}}
+ .sub{{font-size:16px;text-anchor:start;fill:{P['sub']}}}
+ .eb{{font-size:14px;font-weight:800;text-anchor:start;letter-spacing:3px;fill:{P['eyebrow']}}}
+ .tab{{font-size:14px;font-weight:700;text-anchor:end;letter-spacing:2px;fill:{P['sub']}}}
+</style>"""
+if THEME == 'canva':
+    frame = [
+     f'<rect x="0" y="0" width="{W}" height="{H}" fill="{P["bg"]}"/>',
+     f'<rect x="32" y="30" width="{W-56}" height="{H-52}" rx="22" fill="{INK}"/>',
+     f'<rect x="22" y="20" width="{W-56}" height="{H-52}" rx="22" fill="#fff" stroke="{INK}" stroke-width="3"/>',
+     f'<path d="M22 42 a22 22 0 0 1 22 -22 H{W-56} a22 22 0 0 1 22 22 V70 H22 Z" fill="#fff1b8" stroke="{INK}" stroke-width="3"/>',
+     ''.join(f'<circle cx="{52+i*24}" cy="45" r="7" fill="{INK}"/>' for i in range(3)),
+     f'<text class="tab" x="{W-60}" y="51">III. 데이터베이스 설계 · 개념적 설계(ERD)</text>',
+     f'<text class="ttl" x="60" y="122">장학·졸업 요건 진단 시스템 E-R 다이어그램</text>',
+     f'<text class="sub" x="62" y="153">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성·과목군 기준·영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>']
+else:
+    frame = [
+     f'<rect x="0" y="0" width="{W}" height="{H}" fill="{P["bg"]}"/>',
+     f'<rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" stroke="{INK}" stroke-width="1.2"/>',
+     f'<rect x="32" y="32" width="{W-64}" height="{H-64}" fill="none" stroke="{P["card"]}" stroke-width="0.8"/>',
+     f'<text class="eb" x="64" y="82">CONCEPTUAL DESIGN · ENTITY–RELATIONSHIP DIAGRAM</text>',
+     f'<text class="ttl" x="62" y="124">장학·졸업 요건 진단 시스템</text>',
+     f'<text class="sub" x="64" y="156">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성 · 과목군 기준 · 영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>',
+     f'<text class="tab" x="{W-64}" y="82">DATABASE TEAM 3</text>',
+     f'<line x1="{W-64-180}" y1="96" x2="{W-64}" y2="96" stroke="{P["card"]}" stroke-width="1.5"/>']
+lx, ly = 64, 1262
+lt = 'fill:#fff;font-size:11px;font-weight:800;text-anchor:middle' if THEME != 'canva' else 'display:none'
+legend = [f'<line x1="{lx}" y1="{ly-38}" x2="{W-64}" y2="{ly-38}" stroke="{P["at_ln"]}" stroke-width="0.8"/>' if THEME != 'canva' else '',
+ f'<g transform="translate({lx},{ly})">',
  '<rect class="ent" x="0" y="-15" width="44" height="28" rx="3"/><text class="lg" x="56" y="6">엔터티</text>',
  '<rect class="ent" x="140" y="-15" width="44" height="28" rx="3"/><rect class="ent2" x="144" y="-11" width="36" height="20"/><text class="lg" x="196" y="6">약한 엔터티</text>',
  '<polygon class="rel" points="335,-17 365,0 335,17 305,0"/><text class="lg" x="376" y="6">관계</text>',
@@ -228,7 +249,7 @@ legend = [f'<g transform="translate({lx},{ly})">',
  '<text class="lg" x="750" y="6" text-decoration="underline">key</text><text class="lg" x="788" y="6">기본키</text>',
  '<text class="lg" x="862" y="6">year</text><line class="ul" x1="862" y1="12" x2="896" y2="12" stroke-dasharray="4 3"/><text class="lg" x="904" y="6">부분키</text>',
  '<ellipse class="att" cx="1012" cy="0" rx="30" ry="15" stroke-dasharray="5 4"/><text class="lg" x="1054" y="6">트리거가 계산하는 값</text>',
- f'<text class="lg" x="1240" y="6" style="fill:{RED};font-weight:800">1 · N · M</text><text class="lg" x="1330" y="6">관계 차수 (대응 수)</text>',
+ f'<text class="lg" x="1240" y="6" style="fill:{P["card"]};font-weight:800">1 · N · M</text><text class="lg" x="1330" y="6">관계 차수 (대응 수)</text>',
  '</g>']
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">', style] + frame + sv_lines + sv_shapes + sv_text + legend + ['</svg>']
 open(sys.argv[1], 'w').write('\n'.join(out))

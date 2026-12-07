@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" width="2400" height="1350">
 <style>
- text{font-family:"NanumSquareRound","Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-anchor:middle;fill:#161616}
- .ln{stroke:#161616;stroke-width:2;fill:none}
- .at-ln{stroke-width:1.3;stroke:#3a3a3a}
- .ul{stroke:#161616;stroke-width:1.3}
- .ent{fill:#fff1b8;stroke:#161616;stroke-width:2.4}
- .ent2{fill:none;stroke:#161616;stroke-width:1.4}
- .rel{fill:#f9d3c0;stroke:#161616;stroke-width:2}
- .rel2{fill:none;stroke:#161616;stroke-width:1.3}
- .att{fill:#efede6;stroke:#161616;stroke-width:1.3}
- .et{font-size:19px;font-weight:800;letter-spacing:.3px}
- .rt{font-size:17px;font-weight:800}
- .at{font-size:15px;font-weight:400}
- .card{font-size:19px;font-weight:800;fill:#d8342c}
- .lg{font-size:16px;text-anchor:start}
- .ttl{font-size:30px;font-weight:800;text-anchor:start}
- .sub{font-size:17px;text-anchor:start;fill:#555}
- .tab{font-size:16px;font-weight:700;text-anchor:end}
+ text{font-family:"NanumSquareRound","Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-anchor:middle;fill:#1f2a44}
+ .ln{stroke:#1f2a44;stroke-width:1.8;fill:none}
+ .at-ln{stroke-width:1.1;stroke:#b4bbc9}
+ .ul{stroke:#3d4760;stroke-width:1.2}
+ .ent{fill:#1f2a44;stroke:#1f2a44;stroke-width:2}
+ .ent2{fill:none;stroke:#c9b07a;stroke-width:1.3}
+ .rel{fill:#ffffff;stroke:#1f2a44;stroke-width:1.8}
+ .rel2{fill:none;stroke:#1f2a44;stroke-width:1.1}
+ .att{fill:#ffffff;stroke:#9aa3b5;stroke-width:1.2}
+ .et{font-size:18px;font-weight:800;letter-spacing:1px;fill:#ffffff}
+ .rt{font-size:17px;font-weight:700}
+ .at{font-size:14.5px;font-weight:400;fill:#3d4760}
+ .card{font-size:18px;font-weight:800;fill:#a8874f}
+ .lg{font-size:15px;text-anchor:start;fill:#6b7387}
+ .ttl{font-size:32px;font-weight:800;text-anchor:start;letter-spacing:.5px}
+ .sub{font-size:16px;text-anchor:start;fill:#6b7387}
+ .eb{font-size:14px;font-weight:800;text-anchor:start;letter-spacing:3px;fill:#a8874f}
+ .tab{font-size:14px;font-weight:700;text-anchor:end;letter-spacing:2px;fill:#6b7387}
 </style>
-<rect x="0" y="0" width="2400" height="1350" fill="#f2f0ea"/>
-<rect x="32" y="30" width="2344" height="1298" rx="22" fill="#161616"/>
-<rect x="22" y="20" width="2344" height="1298" rx="22" fill="#fff" stroke="#161616" stroke-width="3"/>
-<path d="M22 70 H2366" stroke="#161616" stroke-width="3"/>
-<path d="M22 42 a22 22 0 0 1 22 -22 H2344 a22 22 0 0 1 22 22 V70 H22 Z" fill="#fff1b8" stroke="#161616" stroke-width="3"/>
-<circle cx="52" cy="45" r="7" fill="#161616"/><circle cx="76" cy="45" r="7" fill="#161616"/><circle cx="100" cy="45" r="7" fill="#161616"/>
-<text class="tab" x="2340" y="51">III. 데이터베이스 설계 · 개념적 설계(ERD)</text>
-<text class="ttl" x="60" y="122">장학·졸업 요건 진단 시스템 E-R 다이어그램</text>
-<text class="sub" x="62" y="153">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성·과목군 기준·영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>
+<rect x="0" y="0" width="2400" height="1350" fill="#fbfaf7"/>
+<rect x="24" y="24" width="2352" height="1302" fill="none" stroke="#1f2a44" stroke-width="1.2"/>
+<rect x="32" y="32" width="2336" height="1286" fill="none" stroke="#a8874f" stroke-width="0.8"/>
+<text class="eb" x="64" y="82">CONCEPTUAL DESIGN · ENTITY–RELATIONSHIP DIAGRAM</text>
+<text class="ttl" x="62" y="124">장학·졸업 요건 진단 시스템</text>
+<text class="sub" x="64" y="156">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성 · 과목군 기준 · 영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>
+<text class="tab" x="2336" y="82">DATABASE TEAM 3</text>
+<line x1="2156" y1="96" x2="2336" y2="96" stroke="#a8874f" stroke-width="1.5"/>
 <line class="ln" x1="630.0" y1="545.0" x2="582.5" y2="545.0"/>
 <line class="ln" x1="462.5" y1="545.0" x2="415.0" y2="545.0"/>
 <line class="ln" x1="905.0" y1="300.0" x2="740.0" y2="300.0"/>
@@ -312,7 +312,8 @@
 <text class="card" x="614.0" y="1025.0">N</text>
 <text class="card" x="1935.0" y="1082.0">1</text>
 <text class="card" x="2095.0" y="1082.0">N</text>
-<g transform="translate(60,1262)">
+<line x1="64" y1="1224" x2="2336" y2="1224" stroke="#b4bbc9" stroke-width="0.8"/>
+<g transform="translate(64,1262)">
 <rect class="ent" x="0" y="-15" width="44" height="28" rx="3"/><text class="lg" x="56" y="6">엔터티</text>
 <rect class="ent" x="140" y="-15" width="44" height="28" rx="3"/><rect class="ent2" x="144" y="-11" width="36" height="20"/><text class="lg" x="196" y="6">약한 엔터티</text>
 <polygon class="rel" points="335,-17 365,0 335,17 305,0"/><text class="lg" x="376" y="6">관계</text>
@@ -321,6 +322,6 @@
 <text class="lg" x="750" y="6" text-decoration="underline">key</text><text class="lg" x="788" y="6">기본키</text>
 <text class="lg" x="862" y="6">year</text><line class="ul" x1="862" y1="12" x2="896" y2="12" stroke-dasharray="4 3"/><text class="lg" x="904" y="6">부분키</text>
 <ellipse class="att" cx="1012" cy="0" rx="30" ry="15" stroke-dasharray="5 4"/><text class="lg" x="1054" y="6">트리거가 계산하는 값</text>
-<text class="lg" x="1240" y="6" style="fill:#d8342c;font-weight:800">1 · N · M</text><text class="lg" x="1330" y="6">관계 차수 (대응 수)</text>
+<text class="lg" x="1240" y="6" style="fill:#a8874f;font-weight:800">1 · N · M</text><text class="lg" x="1330" y="6">관계 차수 (대응 수)</text>
 </g>
 </svg>
