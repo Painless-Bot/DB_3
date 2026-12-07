@@ -1,0 +1,326 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" width="2400" height="1350">
+<style>
+ text{font-family:"NanumSquareRound","Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-anchor:middle;fill:#161616}
+ .ln{stroke:#161616;stroke-width:2;fill:none}
+ .at-ln{stroke-width:1.3;stroke:#3a3a3a}
+ .ul{stroke:#161616;stroke-width:1.3}
+ .ent{fill:#fff1b8;stroke:#161616;stroke-width:2.4}
+ .ent2{fill:none;stroke:#161616;stroke-width:1.4}
+ .rel{fill:#f9d3c0;stroke:#161616;stroke-width:2}
+ .rel2{fill:none;stroke:#161616;stroke-width:1.3}
+ .att{fill:#efede6;stroke:#161616;stroke-width:1.3}
+ .et{font-size:19px;font-weight:800;letter-spacing:.3px}
+ .rt{font-size:17px;font-weight:800}
+ .at{font-size:15px;font-weight:400}
+ .card{font-size:19px;font-weight:800;fill:#d8342c}
+ .lg{font-size:16px;text-anchor:start}
+ .ttl{font-size:30px;font-weight:800;text-anchor:start}
+ .sub{font-size:17px;text-anchor:start;fill:#555}
+ .tab{font-size:16px;font-weight:700;text-anchor:end}
+</style>
+<rect x="0" y="0" width="2400" height="1350" fill="#f2f0ea"/>
+<rect x="32" y="30" width="2344" height="1298" rx="22" fill="#161616"/>
+<rect x="22" y="20" width="2344" height="1298" rx="22" fill="#fff" stroke="#161616" stroke-width="3"/>
+<path d="M22 70 H2366" stroke="#161616" stroke-width="3"/>
+<path d="M22 42 a22 22 0 0 1 22 -22 H2344 a22 22 0 0 1 22 22 V70 H22 Z" fill="#fff1b8" stroke="#161616" stroke-width="3"/>
+<circle cx="52" cy="45" r="7" fill="#161616"/><circle cx="76" cy="45" r="7" fill="#161616"/><circle cx="100" cy="45" r="7" fill="#161616"/>
+<text class="tab" x="2340" y="51">III. 데이터베이스 설계 · 개념적 설계(ERD)</text>
+<text class="ttl" x="60" y="122">장학·졸업 요건 진단 시스템 E-R 다이어그램</text>
+<text class="sub" x="62" y="153">Chen 표기 · 엔터티 11 · 관계 16 · M:N 관계 3개(구성·과목군 기준·영역 기준)는 논리 설계에서 연결 테이블이 됩니다</text>
+<line class="ln" x1="630.0" y1="545.0" x2="582.5" y2="545.0"/>
+<line class="ln" x1="462.5" y1="545.0" x2="415.0" y2="545.0"/>
+<line class="ln" x1="905.0" y1="300.0" x2="740.0" y2="300.0"/>
+<line class="ln" x1="740.0" y1="300.0" x2="740.0" y2="389.5"/>
+<line class="ln" x1="740.0" y1="455.5" x2="740.0" y2="518.0"/>
+<line class="ln" x1="1135.0" y1="300.0" x2="1190.0" y2="300.0"/>
+<line class="ln" x1="1190.0" y1="300.0" x2="1190.0" y2="389.5"/>
+<line class="ln" x1="1190.0" y1="455.5" x2="1190.0" y2="518.0"/>
+<line class="ln" x1="1545.0" y1="300.0" x2="1410.0" y2="300.0"/>
+<line class="ln" x1="1410.0" y1="300.0" x2="1410.0" y2="389.5"/>
+<line class="ln" x1="1410.0" y1="455.5" x2="1410.0" y2="518.0"/>
+<line class="ln" x1="850.0" y1="545.0" x2="940.0" y2="545.0"/>
+<line class="ln" x1="1060.0" y1="545.0" x2="1150.0" y2="545.0"/>
+<line class="ln" x1="1450.0" y1="545.0" x2="1607.5" y2="545.0"/>
+<line class="ln" x1="1727.5" y1="545.0" x2="1885.0" y2="545.0"/>
+<line class="ln" x1="1180.0" y1="572.0" x2="1180.0" y2="757.0"/>
+<line class="ln" x1="1180.0" y1="823.0" x2="1180.0" y2="1008.0"/>
+<line class="ln" x1="1400.0" y1="572.0" x2="1400.0" y2="634.5"/>
+<line class="ln" x1="1400.0" y1="700.5" x2="1400.0" y2="763.0"/>
+<line class="ln" x1="1400.0" y1="817.0" x2="1400.0" y2="879.5"/>
+<line class="ln" x1="1400.0" y1="945.5" x2="1400.0" y2="1008.0"/>
+<line class="ln" x1="1925.0" y1="572.0" x2="1925.0" y2="790.0"/>
+<line class="ln" x1="1925.0" y1="790.0" x2="1868.0" y2="790.0"/>
+<line class="ln" x1="1712.0" y1="790.0" x2="1520.0" y2="790.0"/>
+<line class="ln" x1="2045.0" y1="572.0" x2="2045.0" y2="757.0"/>
+<line class="ln" x1="2045.0" y1="823.0" x2="2045.0" y2="1008.0"/>
+<line class="ln" x1="1450.0" y1="1035.0" x2="1660.0" y2="1035.0"/>
+<line class="ln" x1="1780.0" y1="1035.0" x2="1890.0" y2="1035.0"/>
+<line class="ln" x1="740.0" y1="572.0" x2="740.0" y2="757.0"/>
+<line class="ln" x1="740.0" y1="823.0" x2="740.0" y2="1008.0"/>
+<line class="ln" x1="1150.0" y1="1035.0" x2="1060.0" y2="1035.0"/>
+<line class="ln" x1="940.0" y1="1035.0" x2="850.0" y2="1035.0"/>
+<line class="ln" x1="405.0" y1="1035.0" x2="457.5" y2="1035.0"/>
+<line class="ln" x1="577.5" y1="1035.0" x2="630.0" y2="1035.0"/>
+<line class="ln" x1="1920.0" y1="1062.0" x2="1920.0" y2="1165.0"/>
+<line class="ln" x1="1920.0" y1="1165.0" x2="1945.0" y2="1165.0"/>
+<line class="ln" x1="2080.0" y1="1062.0" x2="2080.0" y2="1165.0"/>
+<line class="ln" x1="2080.0" y1="1165.0" x2="2055.0" y2="1165.0"/>
+<line class="ln at-ln" x1="239.0" y1="518.0" x2="147.3" y2="469.5"/>
+<line class="ln at-ln" x1="270.4" y1="518.0" x2="182.0" y2="396.5"/>
+<line class="ln at-ln" x1="290.0" y1="518.0" x2="290.0" y2="347.0"/>
+<line class="ln at-ln" x1="311.3" y1="518.0" x2="406.8" y2="396.8"/>
+<line class="ln at-ln" x1="345.6" y1="518.0" x2="436.0" y2="474.1"/>
+<line class="ln at-ln" x1="671.0" y1="572.0" x2="545.6" y2="621.1"/>
+<line class="ln at-ln" x1="703.5" y1="572.0" x2="531.0" y2="699.5"/>
+<line class="ln at-ln" x1="722.7" y1="572.0" x2="590.8" y2="778.2"/>
+<line class="ln at-ln" x1="819.4" y1="572.0" x2="950.0" y2="616.4"/>
+<line class="ln at-ln" x1="777.6" y1="572.0" x2="947.3" y2="693.7"/>
+<line class="ln at-ln" x1="758.4" y1="572.0" x2="898.5" y2="778.2"/>
+<line class="ln at-ln" x1="954.6" y1="273.0" x2="822.4" y2="218.4"/>
+<line class="ln at-ln" x1="995.8" y1="273.0" x2="949.9" y2="221.7"/>
+<line class="ln at-ln" x1="1035.6" y1="273.0" x2="1065.3" y2="221.7"/>
+<line class="ln at-ln" x1="1071.2" y1="273.0" x2="1171.4" y2="220.1"/>
+<line class="ln at-ln" x1="1583.3" y1="273.0" x2="1425.4" y2="217.5"/>
+<line class="ln at-ln" x1="1621.6" y1="273.0" x2="1547.0" y2="220.4"/>
+<line class="ln at-ln" x1="1660.0" y1="273.0" x2="1660.0" y2="222.0"/>
+<line class="ln at-ln" x1="1698.4" y1="273.0" x2="1773.1" y2="220.4"/>
+<line class="ln at-ln" x1="1738.2" y1="273.0" x2="1895.4" y2="218.7"/>
+<line class="ln at-ln" x1="1756.4" y1="327.0" x2="1866.6" y2="357.9"/>
+<line class="ln at-ln" x1="1450.0" y1="557.0" x2="1512.4" y2="638.5"/>
+<line class="ln at-ln" x1="1450.0" y1="557.0" x2="1622.0" y2="648.2"/>
+<line class="ln at-ln" x1="1450.0" y1="557.0" x2="1738.8" y2="629.6"/>
+<line class="ln at-ln" x1="2045.0" y1="518.0" x2="2200.1" y2="424.9"/>
+<line class="ln at-ln" x1="2085.0" y1="518.0" x2="2215.9" y2="476.4"/>
+<line class="ln at-ln" x1="2115.0" y1="533.3" x2="2215.4" y2="523.1"/>
+<line class="ln at-ln" x1="2115.0" y1="556.7" x2="2195.8" y2="564.9"/>
+<line class="ln at-ln" x1="2085.0" y1="572.0" x2="2217.7" y2="614.2"/>
+<line class="ln at-ln" x1="2047.0" y1="572.0" x2="2206.6" y2="663.7"/>
+<line class="ln at-ln" x1="1520.0" y1="816.1" x2="1581.4" y2="829.4"/>
+<line class="ln at-ln" x1="1443.2" y1="817.0" x2="1575.1" y2="899.4"/>
+<line class="ln at-ln" x1="1423.6" y1="817.0" x2="1560.6" y2="973.5"/>
+<line class="ln at-ln" x1="240.3" y1="1008.0" x2="141.8" y2="954.6"/>
+<line class="ln at-ln" x1="282.3" y1="1008.0" x2="254.8" y2="912.0"/>
+<line class="ln at-ln" x1="260.5" y1="1062.0" x2="187.9" y2="1128.5"/>
+<line class="ln at-ln" x1="303.5" y1="1062.0" x2="341.6" y2="1138.2"/>
+<line class="ln at-ln" x1="706.6" y1="1062.0" x2="629.8" y2="1124.0"/>
+<line class="ln at-ln" x1="740.0" y1="1062.0" x2="740.0" y2="1148.0"/>
+<line class="ln at-ln" x1="773.4" y1="1062.0" x2="850.5" y2="1124.2"/>
+<line class="ln at-ln" x1="1251.1" y1="1062.0" x2="1137.1" y2="1125.0"/>
+<line class="ln at-ln" x1="1290.4" y1="1062.0" x2="1256.0" y2="1158.1"/>
+<line class="ln at-ln" x1="1315.4" y1="1062.0" x2="1370.5" y2="1158.3"/>
+<line class="ln at-ln" x1="1363.5" y1="1062.0" x2="1499.2" y2="1119.8"/>
+<line class="ln at-ln" x1="2110.0" y1="1035.0" x2="2198.6" y2="1003.1"/>
+<line class="ln at-ln" x1="2110.0" y1="1035.0" x2="2196.1" y2="1044.2"/>
+<line class="ln at-ln" x1="2110.0" y1="1035.0" x2="2192.8" y2="1094.1"/>
+<line class="ln at-ln" x1="1790.0" y1="757.0" x2="1790.0" y2="729.0"/>
+<line class="ln at-ln" x1="2118.0" y1="790.0" x2="2148.3" y2="790.0"/>
+<rect class="ent" x="165.0" y="518.0" width="250" height="54" rx="4"/>
+<rect class="ent2" x="170.0" y="523.0" width="240" height="44" rx="2"/>
+<text class="et" x="290" y="551">SEMESTER_RECORD</text>
+<rect class="ent" x="630.0" y="518.0" width="220" height="54" rx="4"/>
+<text class="et" x="740" y="551">STUDENT</text>
+<rect class="ent" x="905.0" y="273.0" width="230" height="54" rx="4"/>
+<text class="et" x="1020" y="306">USER_ACCOUNT</text>
+<rect class="ent" x="1545.0" y="273.0" width="230" height="54" rx="4"/>
+<text class="et" x="1660" y="306">SCHOLARSHIP</text>
+<rect class="ent" x="1150.0" y="518.0" width="300" height="54" rx="4"/>
+<text class="et" x="1300" y="551">DEPARTMENT</text>
+<rect class="ent" x="1885.0" y="518.0" width="230" height="54" rx="4"/>
+<text class="et" x="2000" y="551">GRAD_REQ</text>
+<rect class="ent" x="1280.0" y="763.0" width="240" height="54" rx="4"/>
+<text class="et" x="1400" y="796">COURSE_GROUP</text>
+<rect class="ent" x="175.0" y="1008.0" width="230" height="54" rx="4"/>
+<text class="et" x="290" y="1041">GRADE_SCALE</text>
+<rect class="ent" x="630.0" y="1008.0" width="220" height="54" rx="4"/>
+<text class="et" x="740" y="1041">ENROLLMENT</text>
+<rect class="ent" x="1150.0" y="1008.0" width="300" height="54" rx="4"/>
+<text class="et" x="1300" y="1041">COURSE</text>
+<rect class="ent" x="1890.0" y="1008.0" width="220" height="54" rx="4"/>
+<text class="et" x="2000" y="1041">AREA</text>
+<polygon class="rel" points="522.5,512.0 582.5,545 522.5,578.0 462.5,545"/>
+<polygon class="rel2" points="522.5,519.0 569.9,545 522.5,571.0 475.1,545"/>
+<text class="rt" x="522.5" y="551">기록</text>
+<polygon class="rel" points="740,389.5 800.0,422.5 740,455.5 680.0,422.5"/>
+<text class="rt" x="740" y="428.5">계정</text>
+<polygon class="rel" points="1190,389.5 1250.0,422.5 1190,455.5 1130.0,422.5"/>
+<text class="rt" x="1190" y="428.5">담당</text>
+<polygon class="rel" points="1410,389.5 1470.0,422.5 1410,455.5 1350.0,422.5"/>
+<text class="rt" x="1410" y="428.5">지원</text>
+<polygon class="rel" points="1000.0,512.0 1060.0,545 1000.0,578.0 940.0,545"/>
+<text class="rt" x="1000.0" y="551">소속</text>
+<polygon class="rel" points="1667.5,512.0 1727.5,545 1667.5,578.0 1607.5,545"/>
+<text class="rt" x="1667.5" y="551">요건</text>
+<polygon class="rel" points="1180,757.0 1240.0,790 1180,823.0 1120.0,790"/>
+<text class="rt" x="1180" y="796">개설</text>
+<polygon class="rel" points="1400,634.5 1460.0,667.5 1400,700.5 1340.0,667.5"/>
+<text class="rt" x="1400" y="673.5">소유</text>
+<polygon class="rel" points="1400,879.5 1460.0,912.5 1400,945.5 1340.0,912.5"/>
+<text class="rt" x="1400" y="918.5">구성</text>
+<polygon class="rel" points="1790,757.0 1868.0,790 1790,823.0 1712.0,790"/>
+<text class="rt" x="1790" y="796">과목군 기준</text>
+<polygon class="rel" points="2045,757.0 2118.0,790 2045,823.0 1972.0,790"/>
+<text class="rt" x="2045" y="796">영역 기준</text>
+<polygon class="rel" points="1720,1002.0 1780.0,1035 1720,1068.0 1660.0,1035"/>
+<text class="rt" x="1720" y="1041">분류</text>
+<polygon class="rel" points="740,757.0 800.0,790 740,823.0 680.0,790"/>
+<text class="rt" x="740" y="796">수강</text>
+<polygon class="rel" points="1000.0,1002.0 1060.0,1035 1000.0,1068.0 940.0,1035"/>
+<text class="rt" x="1000.0" y="1041">대상</text>
+<polygon class="rel" points="517.5,1002.0 577.5,1035 517.5,1068.0 457.5,1035"/>
+<text class="rt" x="517.5" y="1041">평가</text>
+<polygon class="rel" points="2000,1132.0 2055.0,1165 2000,1198.0 1945.0,1165"/>
+<text class="rt" x="2000" y="1171">상위</text>
+<ellipse class="att" cx="120.0" cy="455.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="103.8" y1="464.0" x2="136.2" y2="464.0" stroke-dasharray="4 3"/>
+<text class="at" x="120.0" y="460.0">year</text>
+<ellipse class="att" cx="170.0" cy="380.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="153.8" y1="389.0" x2="186.2" y2="389.0" stroke-dasharray="4 3"/>
+<text class="at" x="170.0" y="385.0">term</text>
+<ellipse class="att" cx="290.0" cy="330.0" rx="94.9" ry="17.0" stroke-dasharray="5 4"/>
+<text class="at" x="290.0" y="335.0">attempted_credits</text>
+<ellipse class="att" cx="420.0" cy="380.0" rx="80.8" ry="17.0" stroke-dasharray="5 4"/>
+<text class="at" x="420.0" y="385.0">earned_credits</text>
+<ellipse class="att" cx="465.0" cy="460.0" rx="52.0" ry="17.0" stroke-dasharray="5 4"/>
+<text class="at" x="465.0" y="465.0">gpa</text>
+<ellipse class="att" cx="510.0" cy="635.0" rx="62.0" ry="17.0"/>
+<line class="ul" x1="469.5" y1="644.0" x2="550.5" y2="644.0"/>
+<text class="at" x="510.0" y="640.0">student_id</text>
+<ellipse class="att" cx="510.0" cy="715.0" rx="52.0" ry="17.0"/>
+<text class="at" x="510.0" y="720.0">name</text>
+<ellipse class="att" cx="580.0" cy="795.0" rx="80.8" ry="17.0"/>
+<text class="at" x="580.0" y="800.0">admission_year</text>
+<ellipse class="att" cx="990.0" cy="630.0" rx="66.7" ry="17.0"/>
+<text class="at" x="990.0" y="635.0">grade_level</text>
+<ellipse class="att" cx="970.0" cy="710.0" rx="80.8" ry="17.0"/>
+<text class="at" x="970.0" y="715.0">income_bracket</text>
+<ellipse class="att" cx="910.0" cy="795.0" rx="85.5" ry="17.0"/>
+<text class="at" x="910.0" y="800.0">volunteer_hours</text>
+<ellipse class="att" cx="790.0" cy="205.0" rx="52.6" ry="17.0"/>
+<line class="ul" x1="757.6" y1="214.0" x2="822.4" y2="214.0"/>
+<text class="at" x="790.0" y="210.0">login_id</text>
+<ellipse class="att" cx="935.0" cy="205.0" rx="76.1" ry="17.0"/>
+<text class="at" x="935.0" y="210.0">password_hash</text>
+<ellipse class="att" cx="1075.0" cy="205.0" rx="52.0" ry="17.0"/>
+<text class="at" x="1075.0" y="210.0">role</text>
+<ellipse class="att" cx="1200.0" cy="205.0" rx="62.0" ry="17.0"/>
+<text class="at" x="1200.0" y="210.0">last_login</text>
+<ellipse class="att" cx="1390.0" cy="205.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="1365.7" y1="214.0" x2="1414.3" y2="214.0"/>
+<text class="at" x="1390.0" y="210.0">sch_id</text>
+<ellipse class="att" cx="1525.0" cy="205.0" rx="52.6" ry="17.0"/>
+<text class="at" x="1525.0" y="210.0">sch_name</text>
+<ellipse class="att" cx="1660.0" cy="205.0" rx="52.6" ry="17.0"/>
+<text class="at" x="1660.0" y="210.0">category</text>
+<ellipse class="att" cx="1795.0" cy="205.0" rx="52.0" ry="17.0"/>
+<text class="at" x="1795.0" y="210.0">min_gpa</text>
+<ellipse class="att" cx="1935.0" cy="205.0" rx="66.7" ry="17.0"/>
+<text class="at" x="1935.0" y="210.0">min_credits</text>
+<ellipse class="att" cx="1910.0" cy="370.0" rx="62.0" ry="17.0"/>
+<text class="at" x="1910.0" y="375.0">max_income</text>
+<ellipse class="att" cx="1525.0" cy="655.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="1496.7" y1="664.0" x2="1553.3" y2="664.0"/>
+<text class="at" x="1525.0" y="660.0">dept_id</text>
+<ellipse class="att" cx="1650.0" cy="663.0" rx="57.3" ry="17.0"/>
+<text class="at" x="1650.0" y="668.0">dept_name</text>
+<ellipse class="att" cx="1780.0" cy="640.0" rx="52.0" ry="17.0"/>
+<text class="at" x="1780.0" y="645.0">campus</text>
+<ellipse class="att" cx="2225.0" cy="410.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="2200.7" y1="419.0" x2="2249.3" y2="419.0"/>
+<text class="at" x="2225.0" y="415.0">req_id</text>
+<ellipse class="att" cx="2255.0" cy="464.0" rx="57.3" ry="17.0"/>
+<text class="at" x="2255.0" y="469.0">from_year</text>
+<ellipse class="att" cx="2265.0" cy="518.0" rx="52.0" ry="17.0"/>
+<text class="at" x="2265.0" y="523.0">to_year</text>
+<ellipse class="att" cx="2265.0" cy="572.0" rx="76.1" ry="17.0"/>
+<text class="at" x="2265.0" y="577.0">total_credits</text>
+<ellipse class="att" cx="2255.0" cy="626.0" rx="52.0" ry="17.0"/>
+<text class="at" x="2255.0" y="631.0">min_gpa</text>
+<ellipse class="att" cx="2235.0" cy="680.0" rx="99.6" ry="17.0"/>
+<text class="at" x="2235.0" y="685.0">min_design_credits</text>
+<ellipse class="att" cx="1630.0" cy="840.0" rx="62.0" ry="17.0"/>
+<line class="ul" x1="1589.5" y1="849.0" x2="1670.5" y2="849.0"/>
+<text class="at" x="1630.0" y="845.0">group_code</text>
+<ellipse class="att" cx="1600.0" cy="915.0" rx="62.0" ry="17.0"/>
+<text class="at" x="1600.0" y="920.0">group_name</text>
+<ellipse class="att" cx="1575.0" cy="990.0" rx="57.3" ry="17.0"/>
+<text class="at" x="1575.0" y="995.0">rule_type</text>
+<ellipse class="att" cx="115.0" cy="940.0" rx="52.0" ry="17.0"/>
+<line class="ul" x1="94.8" y1="949.0" x2="135.2" y2="949.0"/>
+<text class="at" x="115.0" y="945.0">grade</text>
+<ellipse class="att" cx="250.0" cy="895.0" rx="66.7" ry="17.0"/>
+<text class="at" x="250.0" y="900.0">grade_point</text>
+<ellipse class="att" cx="170.0" cy="1145.0" rx="71.4" ry="17.0"/>
+<text class="at" x="170.0" y="1150.0">earns_credit</text>
+<ellipse class="att" cx="350.0" cy="1155.0" rx="52.0" ry="17.0"/>
+<text class="at" x="350.0" y="1160.0">in_gpa</text>
+<ellipse class="att" cx="610.0" cy="1140.0" rx="57.3" ry="17.0"/>
+<line class="ul" x1="573.5" y1="1149.0" x2="646.5" y2="1149.0"/>
+<text class="at" x="610.0" y="1145.0">enroll_id</text>
+<ellipse class="att" cx="740.0" cy="1165.0" rx="52.0" ry="17.0"/>
+<text class="at" x="740.0" y="1170.0">year</text>
+<ellipse class="att" cx="870.0" cy="1140.0" rx="52.0" ry="17.0"/>
+<text class="at" x="870.0" y="1145.0">term</text>
+<ellipse class="att" cx="1110.0" cy="1140.0" rx="57.3" ry="17.0"/>
+<line class="ul" x1="1073.5" y1="1149.0" x2="1146.5" y2="1149.0"/>
+<text class="at" x="1110.0" y="1145.0">course_id</text>
+<ellipse class="att" cx="1250.0" cy="1175.0" rx="66.7" ry="17.0"/>
+<text class="at" x="1250.0" y="1180.0">course_name</text>
+<ellipse class="att" cx="1380.0" cy="1175.0" rx="52.0" ry="17.0"/>
+<text class="at" x="1380.0" y="1180.0">credits</text>
+<ellipse class="att" cx="1535.0" cy="1135.0" rx="80.8" ry="17.0"/>
+<text class="at" x="1535.0" y="1140.0">design_credits</text>
+<ellipse class="att" cx="2235.0" cy="990.0" rx="57.3" ry="17.0"/>
+<line class="ul" x1="2198.6" y1="999.0" x2="2271.4" y2="999.0"/>
+<text class="at" x="2235.0" y="995.0">area_code</text>
+<ellipse class="att" cx="2250.0" cy="1050.0" rx="57.3" ry="17.0"/>
+<text class="at" x="2250.0" y="1055.0">area_name</text>
+<ellipse class="att" cx="2215.0" cy="1110.0" rx="62.0" ry="17.0"/>
+<text class="at" x="2215.0" y="1115.0">sort_order</text>
+<ellipse class="att" cx="1790.0" cy="712.0" rx="66.7" ry="17.0"/>
+<text class="at" x="1790.0" y="717.0">min_credits</text>
+<ellipse class="att" cx="2215.0" cy="790.0" rx="66.7" ry="17.0"/>
+<text class="at" x="2215.0" y="795.0">min_credits</text>
+<text class="card" x="614.0" y="535.0">1</text>
+<text class="card" x="431.0" y="535.0">N</text>
+<text class="card" x="889.0" y="290.0">1</text>
+<text class="card" x="755.0" y="508.0">1</text>
+<text class="card" x="1151.0" y="290.0">N</text>
+<text class="card" x="1205.0" y="508.0">1</text>
+<text class="card" x="1529.0" y="290.0">N</text>
+<text class="card" x="1425.0" y="508.0">1</text>
+<text class="card" x="866.0" y="535.0">N</text>
+<text class="card" x="1134.0" y="535.0">1</text>
+<text class="card" x="1466.0" y="535.0">1</text>
+<text class="card" x="1869.0" y="535.0">N</text>
+<text class="card" x="1195.0" y="592.0">1</text>
+<text class="card" x="1195.0" y="998.0">N</text>
+<text class="card" x="1415.0" y="592.0">1</text>
+<text class="card" x="1415.0" y="753.0">N</text>
+<text class="card" x="1415.0" y="837.0">M</text>
+<text class="card" x="1415.0" y="998.0">N</text>
+<text class="card" x="1940.0" y="592.0">M</text>
+<text class="card" x="1536.0" y="780.0">N</text>
+<text class="card" x="2060.0" y="592.0">M</text>
+<text class="card" x="2060.0" y="998.0">N</text>
+<text class="card" x="1466.0" y="1025.0">N</text>
+<text class="card" x="1874.0" y="1025.0">1</text>
+<text class="card" x="755.0" y="592.0">1</text>
+<text class="card" x="755.0" y="998.0">N</text>
+<text class="card" x="1134.0" y="1025.0">1</text>
+<text class="card" x="866.0" y="1025.0">N</text>
+<text class="card" x="421.0" y="1025.0">1</text>
+<text class="card" x="614.0" y="1025.0">N</text>
+<text class="card" x="1935.0" y="1082.0">1</text>
+<text class="card" x="2095.0" y="1082.0">N</text>
+<g transform="translate(60,1262)">
+<rect class="ent" x="0" y="-15" width="44" height="28" rx="3"/><text class="lg" x="56" y="6">엔터티</text>
+<rect class="ent" x="140" y="-15" width="44" height="28" rx="3"/><rect class="ent2" x="144" y="-11" width="36" height="20"/><text class="lg" x="196" y="6">약한 엔터티</text>
+<polygon class="rel" points="335,-17 365,0 335,17 305,0"/><text class="lg" x="376" y="6">관계</text>
+<polygon class="rel" points="475,-17 505,0 475,17 445,0"/><polygon class="rel2" points="475,-11 496,0 475,11 454,0"/><text class="lg" x="516" y="6">식별 관계</text>
+<ellipse class="att" cx="640" cy="0" rx="30" ry="15"/><text class="lg" x="682" y="6">속성</text>
+<text class="lg" x="750" y="6" text-decoration="underline">key</text><text class="lg" x="788" y="6">기본키</text>
+<text class="lg" x="862" y="6">year</text><line class="ul" x1="862" y1="12" x2="896" y2="12" stroke-dasharray="4 3"/><text class="lg" x="904" y="6">부분키</text>
+<ellipse class="att" cx="1012" cy="0" rx="30" ry="15" stroke-dasharray="5 4"/><text class="lg" x="1054" y="6">트리거가 계산하는 값</text>
+<text class="lg" x="1240" y="6" style="fill:#d8342c;font-weight:800">1 · N · M</text><text class="lg" x="1330" y="6">관계 차수 (대응 수)</text>
+</g>
+</svg>
